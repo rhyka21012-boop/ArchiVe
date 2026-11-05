@@ -28,6 +28,7 @@ import 'package:in_app_review/in_app_review.dart';
 //import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'ad_badge_provider.dart';
 import 'l10n/app_localizations.dart';
+import 'chara.dart';
 import 'download_queue_provider.dart';
 import 'rating_label_provider.dart';
 import 'display_names_page.dart';
@@ -1023,7 +1024,17 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
               ),
             ),
           ],
-          const SizedBox(height: 24),
+          // 最下部のマスコット。
+          // 主張させたくないので小さめ + 半透明にし、
+          // 設定を読み終えたあとの余白にだけ現れるようにする。
+          const SizedBox(height: 28),
+          Opacity(
+            opacity: 0.5,
+            child: Center(
+              child: CharaImage(chara: Chara.normal, size: 84),
+            ),
+          ),
+          const SizedBox(height: 32),
         ],
       ),
     );

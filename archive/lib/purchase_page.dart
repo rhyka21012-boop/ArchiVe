@@ -3,6 +3,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 
 import 'auth_service.dart';
 import 'l10n/app_localizations.dart';
+import 'chara.dart';
 import 'login_page.dart';
 import 'main.dart';
 import 'purchase_success_confetti.dart';
@@ -27,7 +28,9 @@ class _PurchasePageState extends State<PurchasePage>
   static const _tealMid = Color(0xFF00897B);
   static const _tealLight = Color(0xFF26A69A);
 
-  BillingPeriod _period = BillingPeriod.annual;
+  // 既定は月額。
+  // 年額を初期選択にすると、比較する前に高い方を選ばせる形になるため。
+  BillingPeriod _period = BillingPeriod.monthly;
   Offering? _premiumOffering;
   Offering? _proOffering;
   String _currentEntitlement = '';
@@ -183,7 +186,7 @@ class _PurchasePageState extends State<PurchasePage>
       builder: (_) => AlertDialog(
         backgroundColor: colorScheme.secondary,
         title: Text(title),
-        content: Text(body),
+        content: CharaDialogContent(chara: Chara.thanks, message: body),
         actions: [
           TextButton(
             style: ButtonStyle(

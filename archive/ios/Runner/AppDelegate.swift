@@ -2,8 +2,15 @@ import Flutter
 import UIKit
 import google_mobile_ads
 
+/// Scene ライフサイクル用の Delegate。
+///
+/// iOS 27 SDK でビルドしたアプリは UIScene を採用していないと起動時に
+/// アサートで落ちる。Info.plist の UISceneDelegateClassName から参照される。
+/// 中身は Flutter 既定の実装で足りるため空のままにする。
+class SceneDelegate: FlutterSceneDelegate {}
+
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
 
     private let appGroupID      = "group.com.walkinggoblins.archive"
     private let pendingShareKey = "archive_pending_share"
@@ -13,24 +20,34 @@ import google_mobile_ads
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        GeneratedPluginRegistrant.register(with: self)
+        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    /// エンジン生成時に呼ばれる。
+    ///
+    /// UIScene を採用すると AppDelegate は window を持たなくなるため、
+    /// 以前のように window.rootViewController からメッセンジャーを取れない。
+    /// エンジンの registrar から直接取得する。
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
         // ネイティブ広告ファクトリ登録
         FLTGoogleMobileAdsPlugin.registerNativeAdFactory(
-            self,
+            engineBridge.pluginRegistry,
             factoryId: "listTile",
             nativeAdFactory: ListTileNativeAdFactory()
         )
         FLTGoogleMobileAdsPlugin.registerNativeAdFactory(
-            self,
+            engineBridge.pluginRegistry,
             factoryId: "gridCard",
             nativeAdFactory: GridCardNativeAdFactory()
         )
 
-        if let controller = window?.rootViewController as? FlutterViewController {
+        do {
+            let messenger = engineBridge.applicationRegistrar.messenger()
             let channel = FlutterMethodChannel(
                 name: "com.walkinggoblins.archive/app_groups",
-                binaryMessenger: controller.binaryMessenger
+                binaryMessenger: messenger
             )
             channel.setMethodCallHandler { [weak self] call, result in
                 self?.handleMethodCall(call, result: result)
@@ -39,7 +56,7 @@ import google_mobile_ads
             // クリップボード判定（ペースト許可ダイアログを出さずにURL有無を確認）
             let clipboardChannel = FlutterMethodChannel(
                 name: "com.walkinggoblins.archive/clipboard",
-                binaryMessenger: controller.binaryMessenger
+                binaryMessenger: messenger
             )
             clipboardChannel.setMethodCallHandler { call, result in
                 if call.method == "check" {
@@ -69,7 +86,7 @@ import google_mobile_ads
             // iOS では個別の通知設定へ直接遷移できないため、アプリの設定画面を開く。
             let appSettingsChannel = FlutterMethodChannel(
                 name: "com.walkinggoblins.archive/app_settings",
-                binaryMessenger: controller.binaryMessenger
+                binaryMessenger: messenger
             )
             appSettingsChannel.setMethodCallHandler { call, result in
                 if call.method == "openNotificationSettings" {
@@ -86,8 +103,6 @@ import google_mobile_ads
             }
 
         }
-
-        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
     private func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

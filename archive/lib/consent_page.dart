@@ -60,6 +60,7 @@ class _ConsentPageState extends State<ConsentPage> {
         ),
         actions: [
           TextButton(
+            style: _secondaryButtonStyle(),
             onPressed: () => Navigator.pop(dctx),
             child: Text(l.close),
           ),
@@ -109,6 +110,7 @@ class _ConsentPageState extends State<ConsentPage> {
                         title: l.consent_page_privacy_title,
                         body: l.consent_page_privacy_body,
                         trailing: TextButton(
+                          style: _secondaryButtonStyle(),
                           onPressed: () => _openUrl(
                               'https://walkinggoblins-site.web.app/privacy.html'),
                           child: Text(l.consent_page_read_more),
@@ -121,6 +123,7 @@ class _ConsentPageState extends State<ConsentPage> {
                         title: l.consent_page_terms_title,
                         body: l.consent_page_terms_body,
                         trailing: TextButton(
+                          style: _secondaryButtonStyle(),
                           onPressed: () => _openUrl(
                               'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'),
                           child: Text(l.consent_page_read_more),
@@ -133,6 +136,7 @@ class _ConsentPageState extends State<ConsentPage> {
                         title: l.settings_page_ip_disclaimer,
                         body: l.consent_page_ip_summary,
                         trailing: TextButton(
+                          style: _secondaryButtonStyle(),
                           onPressed: _showFullDisclaimer,
                           child: Text(l.consent_page_read_more),
                         ),
@@ -163,37 +167,18 @@ class _ConsentPageState extends State<ConsentPage> {
                   ),
                 ),
               ),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
+              // 他のダイアログの actions と同じく右寄せ・同じ大きさのボタンにする
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  style: _primaryButtonStyle(cs),
                   onPressed: _checked
                       ? () async {
                           await _markConsentAccepted();
                           widget.onAccepted();
                         }
                       : null,
-                  style: ElevatedButton.styleFrom(
-                    // 他のダイアログの確定ボタンと配色を揃える
-                    // (背景 primary / 前景 白 / elevation 0 / 角丸 12)
-                    backgroundColor: cs.primary,
-                    foregroundColor: Colors.white,
-                    // 未チェック時は無効状態になるため、その配色も明示する
-                    disabledBackgroundColor: cs.primary.withValues(alpha: 0.3),
-                    disabledForegroundColor:
-                        Colors.white.withValues(alpha: 0.7),
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    l.consent_page_agree,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  child: Text(l.consent_page_agree),
                 ),
               ),
             ],
@@ -202,6 +187,24 @@ class _ConsentPageState extends State<ConsentPage> {
       ),
     );
   }
+
+  // 他のダイアログのボタンと同じ配色・角丸 (キャンセル系: グレー / 確定系: primary)
+  ButtonStyle _secondaryButtonStyle() => TextButton.styleFrom(
+        elevation: 0,
+        backgroundColor: Colors.grey[300],
+        foregroundColor: Colors.black,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      );
+
+  ButtonStyle _primaryButtonStyle(ColorScheme cs) => TextButton.styleFrom(
+        elevation: 0,
+        backgroundColor: cs.primary,
+        foregroundColor: Colors.white,
+        // 未チェック時は無効状態になるため、その配色も明示する
+        disabledBackgroundColor: cs.primary.withValues(alpha: 0.3),
+        disabledForegroundColor: Colors.white.withValues(alpha: 0.7),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      );
 
   Widget _sectionCard(
     ColorScheme cs, {

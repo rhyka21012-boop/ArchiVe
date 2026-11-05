@@ -2903,7 +2903,7 @@ class _TabGridCard extends StatelessWidget {
           children: [
             // ヘッダ: favicon + title + close
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 4, 4),
+              padding: const EdgeInsets.fromLTRB(8, 2, 2, 0),
               child: Row(
                 children: [
                   host.isEmpty
@@ -2938,15 +2938,17 @@ class _TabGridCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // 閉じるは押し間違えが起きやすいので当たりを広く取る。
+                  // 以前は 24x24 しかなく、タブ切り替えと取り違えやすかった。
                   InkWell(
                     onTap: onClose,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(20),
                     child: Padding(
-                      padding: const EdgeInsets.all(4),
+                      padding: const EdgeInsets.all(10),
                       child: Icon(
                         Icons.close,
-                        size: 16,
-                        color: cs.onSurface.withValues(alpha: 0.55),
+                        size: 20,
+                        color: cs.onSurface.withValues(alpha: 0.7),
                       ),
                     ),
                   ),

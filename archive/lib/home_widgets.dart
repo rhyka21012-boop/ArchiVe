@@ -1823,35 +1823,36 @@ class _GalleryEntry extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  // 候補が 1 つの種類は、ピルの代わりに「追加」を出す
-                  if (sizes.length > 1)
-                    _sizeSwitch(context, ref, cs)
-                  else if (!isPlaced)
-                    _actionButton(
-                      context,
-                      label: l.add,
-                      color: cs.primary,
-                      onTap: () => ref
-                          .read(homeWidgetsProvider.notifier)
-                          .add(kind, span: w, rows: h),
-                    ),
-                  // 取り外しは独立させる。
-                  // 追加と同じタップに相乗りしていたため誤って消えていた。
-                  if (isPlaced)
-                    _actionButton(
-                      context,
-                      label: l.home_widget_remove,
-                      color: cs.onSurface.withValues(alpha: 0.6),
-                      onTap: () => ref
-                          .read(homeWidgetsProvider.notifier)
-                          .remove(kind),
-                    ),
-                ],
-              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          // 操作は名前・説明とは別の行に置く。
+          // 同じ行に並べると、押しやすい大きさのピルで説明が潰れる。
+          Row(
+            children: [
+              // 取り外しは独立させる。
+              // 追加と同じタップに相乗りしていたため誤って消えていた。
+              if (isPlaced)
+                _actionButton(
+                  context,
+                  label: l.home_widget_remove,
+                  color: cs.onSurface.withValues(alpha: 0.6),
+                  onTap: () =>
+                      ref.read(homeWidgetsProvider.notifier).remove(kind),
+                ),
+              const Spacer(),
+              // 候補が 1 つの種類は、ピルの代わりに「追加」を出す
+              if (sizes.length > 1)
+                _sizeSwitch(context, ref, cs)
+              else if (!isPlaced)
+                _actionButton(
+                  context,
+                  label: l.add,
+                  color: cs.primary,
+                  onTap: () => ref
+                      .read(homeWidgetsProvider.notifier)
+                      .add(kind, span: w, rows: h),
+                ),
             ],
           ),
         ],
@@ -1868,8 +1869,11 @@ class _GalleryEntry extends ConsumerWidget {
       children: [
         for (final size in sizes)
           Padding(
-            padding: const EdgeInsets.only(left: 4),
+            padding: const EdgeInsets.only(left: 6),
             child: GestureDetector(
+              // 枠の外にも当たりを広げる。
+              // 見た目だけ大きくすると行が窮屈になるため、透明な余白で稼ぐ。
+              behavior: HitTestBehavior.opaque,
               onTap: () {
                 final notifier = ref.read(homeWidgetsProvider.notifier);
                 if (current == null) {
@@ -1880,7 +1884,7 @@ class _GalleryEntry extends ConsumerWidget {
               },
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                 decoration: BoxDecoration(
                   // 塗りは「いま出ているサイズ」。未配置なら何も塗らない。
                   color: _isApplied(size) ? cs.primary : Colors.transparent,
@@ -1894,7 +1898,7 @@ class _GalleryEntry extends ConsumerWidget {
                 child: Text(
                   '${size.$1}×${size.$2}',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: _isApplied(size)
                         ? Colors.white
@@ -1920,20 +1924,18 @@ class _GalleryEntry extends ConsumerWidget {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Padding(
-          // 文字だけだと当たりが小さいので余白で当たりを広げる
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
+    return GestureDetector(
+      // 透明な余白ぶんも拾う。文字だけだと当たりが小さすぎる
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: color,
           ),
         ),
       ),

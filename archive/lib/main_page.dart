@@ -696,75 +696,104 @@ class _MainPageState extends ConsumerState<MainPage>
       const SettingsPage(),
     ];
 
+    // ブラウザタブアクティブ時は URL バーと同じグレー系にして
+    // Web ページとの境目をはっきりさせる
+    final navBackground = _selectedIndex == 2
+        ? (colorScheme.brightness == Brightness.dark
+            ? const Color(0xFF2C2C2C)
+            : Colors.grey.shade200)
+        : colorScheme.secondary;
+
     return Scaffold(
       backgroundColor: Color(0xFF121212),
       body: IndexedStack(index: _selectedIndex, children: _pages),
 
+      // 左右の安全領域だけはナビの色で塗りつぶす。
+      //
+      // 以前は SafeArea が左右のインセットを透明な余白として空けていたため、
+      // 横向きでステータス表示が端に来る端末 (iPhone Duo の展開時、ノッチ付き
+      // iPhone の横持ち) では、ナビの横から Scaffold の黒背景が見えていた。
+      // 項目は従来どおり安全領域の内側に収める。
+      // 下側 (ホームインジケーター) の扱いは変えない。
+      // 左右インセットが 0 の端末では描画は以前と完全に同じになる。
+      //
+      // 影はこの外側の Material から出す (ナビ本体は elevation: 0)。
+      // ナビ本体に影を残すと、左右に足した下地の上へナビの側面の影が落ちる。
+      // elevation 8.0 は BottomNavigationBar の既定値と同じなので、
+      // 左右インセットが 0 の端末では影の出方も以前と変わらない。
       bottomNavigationBar: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min, // 重要: 最小限の高さに抑える
-          children: [
-            BottomNavigationBar(
-              // ブラウザタブアクティブ時は URL バーと同じグレー系にして
-              // Web ページとの境目をはっきりさせる
-              backgroundColor: _selectedIndex == 2
-                  ? (colorScheme.brightness == Brightness.dark
-                      ? const Color(0xFF2C2C2C)
-                      : Colors.grey.shade200)
-                  : colorScheme.secondary,
-              type: BottomNavigationBarType.fixed,
-              items: [
-                BottomNavigationBarItem(
-                  icon: listNavIcon,
-                  label: L10n.of(context)!.main_page_lists,
-                ),
-                BottomNavigationBarItem(
-                  icon: const Icon(Icons.search),
-                  label: L10n.of(context)!.main_page_search,
-                ),
-                BottomNavigationBarItem(
-                  icon: const Icon(Icons.public),
-                  label: L10n.of(context)!.main_page_browser,
-                ),
-                BottomNavigationBarItem(
-                  icon: const Icon(MyFlutterApp.graph),
-                  label: L10n.of(context)!.main_page_analytics,
-                ),
-                BottomNavigationBarItem(
-                  icon: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Icon(Icons.settings),
-                      if (showAdBadge)
-                        Positioned(
-                          right: -2,
-                          top: -2,
-                          child: Container(
-                            width: 10,
-                            height: 10,
-                            decoration: const BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  label: L10n.of(context)!.main_page_settings,
-                ),
-              ],
-              currentIndex: _selectedIndex,
-              //unselectedItemColor: colorScheme.onPrimary,
-              unselectedItemColor:
-                  colorScheme.brightness == Brightness.dark
-                      ? Colors.white
-                      : Colors.grey[800],
-              selectedItemColor: colorScheme.primary,
-              onTap: _onItemTapped,
+        left: false,
+        right: false,
+        child: Material(
+          elevation: 8.0,
+          color: navBackground,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: MediaQuery.paddingOf(context).left,
+              right: MediaQuery.paddingOf(context).right,
             ),
-            // ← プレミアムじゃなければ広告を表示
-            //if (!_isPremium) const MyAdWidget(),
-          ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min, // 重要: 最小限の高さに抑える
+              children: [
+                BottomNavigationBar(
+                  // 影は外側の Material が出す
+                  elevation: 0,
+                  backgroundColor: navBackground,
+                  type: BottomNavigationBarType.fixed,
+                  items: [
+                    BottomNavigationBarItem(
+                      icon: listNavIcon,
+                      label: L10n.of(context)!.main_page_lists,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.search),
+                      label: L10n.of(context)!.main_page_search,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.public),
+                      label: L10n.of(context)!.main_page_browser,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(MyFlutterApp.graph),
+                      label: L10n.of(context)!.main_page_analytics,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          const Icon(Icons.settings),
+                          if (showAdBadge)
+                            Positioned(
+                              right: -2,
+                              top: -2,
+                              child: Container(
+                                width: 10,
+                                height: 10,
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      label: L10n.of(context)!.main_page_settings,
+                    ),
+                  ],
+                  currentIndex: _selectedIndex,
+                  //unselectedItemColor: colorScheme.onPrimary,
+                  unselectedItemColor:
+                      colorScheme.brightness == Brightness.dark
+                          ? Colors.white
+                          : Colors.grey[800],
+                  selectedItemColor: colorScheme.primary,
+                  onTap: _onItemTapped,
+                ),
+                // ← プレミアムじゃなければ広告を表示
+                //if (!_isPremium) const MyAdWidget(),
+              ],
+            ),
+          ),
         ),
       ),
     );

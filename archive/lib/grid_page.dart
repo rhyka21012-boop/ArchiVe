@@ -10,6 +10,7 @@ import 'package:path/path.dart' as path;
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'l10n/app_localizations.dart';
+import 'chara.dart';
 import 'tutorial_page.dart';
 import 'detail_page.dart';
 import 'random_image_reload_provider.dart';
@@ -354,12 +355,11 @@ class GridPageState extends ConsumerState<GridPage> {
                               : Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(
-                                    Icons.inventory_2_outlined,
-                                    size: 64,
-                                    color: Colors.grey,
+                                  const CharaImage(
+                                    chara: Chara.sad,
+                                    size: 140,
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 12),
                                   Text(
                                     L10n.of(context)!.grid_page_no_item,
                                     style:

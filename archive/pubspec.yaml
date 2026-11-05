@@ -4,7 +4,7 @@ description: "A new Flutter project."
 
 publish_to: 'none' 
 
-version: 2.3.0+63
+version: 2.3.1+64
 
 environment:
   sdk: ^3.7.2
@@ -79,6 +79,10 @@ flutter:
     enable-swift-package-manager: false
 
   assets:
+    - assets/chara_normal.png
+    - assets/chara_sad.png
+    - assets/chara_happy.png
+    - assets/chara_thanks.png
     - assets/icons/critical.png
     - assets/icons/normal.png
     - assets/icons/maniac.png

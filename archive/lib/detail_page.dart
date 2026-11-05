@@ -35,6 +35,7 @@ import 'premium_detail.dart';
 import 'pro_detail.dart';
 import 'ai_service.dart';
 import 'l10n/app_localizations.dart';
+import 'chara.dart';
 import 'tutorial_page.dart';
 import 'random_image_reload_provider.dart';
 import 'search_result_page.dart';
@@ -4457,7 +4458,11 @@ class _DetailPageState extends ConsumerState<DetailPage> {
         return AlertDialog(
           backgroundColor: colorScheme.secondary,
           title: Text(L10n.of(context)!.detail_page_review_confirm01),
-          content: Text(L10n.of(context)!.detail_page_review_confirm02),
+          // おじぎの絵柄。お願いする場面なので購入完了と同じものを使う
+          content: CharaDialogContent(
+            chara: Chara.thanks,
+            message: L10n.of(context)!.detail_page_review_confirm02,
+          ),
           actions: [
             // 不具合報告
             TextButton(

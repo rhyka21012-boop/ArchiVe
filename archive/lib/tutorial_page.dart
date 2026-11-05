@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'l10n/app_localizations.dart';
+import 'chara.dart';
 import 'main_page.dart';
 
 /// チュートリアルをスキップしてホーム or 購入画面に遷移
@@ -266,8 +267,6 @@ class _TutorialCompleteOverlayState extends State<TutorialCompleteOverlay>
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return IgnorePointer(
       ignoring: true,
       child: Container(
@@ -293,12 +292,8 @@ class _TutorialCompleteOverlayState extends State<TutorialCompleteOverlay>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.check_circle,
-                      color: colorScheme.primary,
-                      size: 72,
-                    ),
-                    SizedBox(height: 16),
+                    const CharaImage(chara: Chara.happy, size: 120),
+                    SizedBox(height: 12),
                     Text(
                       L10n.of(context)!.completed_tutorial,
                       style: TextStyle(

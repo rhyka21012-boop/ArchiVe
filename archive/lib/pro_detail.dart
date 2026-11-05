@@ -3,6 +3,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 
 import 'auth_service.dart';
 import 'l10n/app_localizations.dart';
+import 'chara.dart';
 import 'login_page.dart';
 import 'main.dart';
 import 'purchase_page.dart';
@@ -141,16 +142,18 @@ class _ProPurchasePageState extends State<ProPurchasePage> {
       if (offering == null || offering.availablePackages.isEmpty) return;
 
       final packages = offering.availablePackages;
-      Package? annual;
+      // 既定は月額。年額を初期選択にすると、比較する前に
+      // 高い方を選ばせる形になるため。
+      Package? monthly;
       for (final p in packages) {
-        if (p.packageType == PackageType.annual) {
-          annual = p;
+        if (p.packageType == PackageType.monthly) {
+          monthly = p;
           break;
         }
       }
       setState(() {
         _packages = packages;
-        _selectedPackage = annual ?? packages.first;
+        _selectedPackage = monthly ?? packages.first;
       });
     } catch (e) {
       debugPrint('package load error: $e');
@@ -191,7 +194,10 @@ class _ProPurchasePageState extends State<ProPurchasePage> {
           builder: (_) => AlertDialog(
             backgroundColor: colorScheme.secondary,
             title: Text(L10n.of(context)!.pro_detail_purchase_complete),
-            content: Text(L10n.of(context)!.pro_detail_restart_message),
+            content: CharaDialogContent(
+              chara: Chara.thanks,
+              message: L10n.of(context)!.pro_detail_restart_message,
+            ),
             actions: [
               TextButton(
                 style: ButtonStyle(
@@ -232,7 +238,10 @@ class _ProPurchasePageState extends State<ProPurchasePage> {
           builder: (_) => AlertDialog(
             backgroundColor: colorScheme.secondary,
             title: Text(L10n.of(context)!.pro_detail_purchase_complete),
-            content: Text(L10n.of(context)!.pro_detail_restart_message),
+            content: CharaDialogContent(
+              chara: Chara.thanks,
+              message: L10n.of(context)!.pro_detail_restart_message,
+            ),
             actions: [
               TextButton(
                 style: ButtonStyle(
@@ -355,7 +364,19 @@ class _ProPurchasePageState extends State<ProPurchasePage> {
               const SizedBox(height: 24),
 
               /// プラン選択
-              if (annual != null) ...[
+              /// 月額を先に出す。年額を先頭に置くと、比較する前に
+              /// 高い方へ誘導する形になるため。
+              if (monthly != null) ...[
+                _PlanCard(
+                  label: l.premium_detail_plan_monthly,
+                  priceString: monthly.storeProduct.priceString,
+                  periodSuffix: l.premium_detail_per_month,
+                  isSelected: _selectedPackage == monthly,
+                  onTap: () => setState(() => _selectedPackage = monthly),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (annual != null)
                 _PlanCard(
                   label: l.premium_detail_plan_annual,
                   priceString: annual.storeProduct.priceString,
@@ -366,16 +387,6 @@ class _ProPurchasePageState extends State<ProPurchasePage> {
                       ? l.premium_detail_save_percent(savings.toString())
                       : null,
                   onTap: () => setState(() => _selectedPackage = annual),
-                ),
-                const SizedBox(height: 8),
-              ],
-              if (monthly != null)
-                _PlanCard(
-                  label: l.premium_detail_plan_monthly,
-                  priceString: monthly.storeProduct.priceString,
-                  periodSuffix: l.premium_detail_per_month,
-                  isSelected: _selectedPackage == monthly,
-                  onTap: () => setState(() => _selectedPackage = monthly),
                 ),
 
               const SizedBox(height: 16),
