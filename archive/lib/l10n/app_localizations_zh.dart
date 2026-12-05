@@ -123,6 +123,60 @@ class L10nZh extends L10n {
   String get browser_open_in_external => '在外部浏览器中打开';
 
   @override
+  String get settings_page_feedback => '意见与建议';
+
+  @override
+  String get feedback_page_description => '欢迎反馈问题或告诉我们您想要的功能。我们会认真阅读并用于改进应用。';
+
+  @override
+  String get feedback_category_bug => '问题';
+
+  @override
+  String get feedback_category_request => '建议';
+
+  @override
+  String get feedback_category_other => '其他';
+
+  @override
+  String get feedback_message_hint => '请输入内容';
+
+  @override
+  String get feedback_message_label => '内容';
+
+  @override
+  String get feedback_contact_label => '回复邮箱（可选）';
+
+  @override
+  String get feedback_contact_note => '仅在需要回复时填写';
+
+  @override
+  String get feedback_info_note => '应用版本、设备系统和当前方案也会一并发送。';
+
+  @override
+  String get feedback_send => '发送';
+
+  @override
+  String get feedback_sent => '感谢您的反馈！开发者会阅读每一条消息。';
+
+  @override
+  String get feedback_failed => '发送失败。请检查网络后重试。';
+
+  @override
+  String get feedback_too_many => '短时间内发送次数过多，请稍后再试。';
+
+  @override
+  String get browser_block_hijack => '拦截恶意跳转';
+
+  @override
+  String get browser_block_hijack_desc => '防止点击透明广告等时打开新标签页或跳转到其他网站';
+
+  @override
+  String get browser_hijack_blocked => '已拦截跳转到外部网站';
+
+  @override
+  String get browser_hijack_open => '打开';
+
+  @override
   String get remove_ads_promo_message => '去除广告？';
 
   @override
@@ -130,6 +184,21 @@ class L10nZh extends L10n {
 
   @override
   String get remove_ads_promo_feature => '隐藏全部广告';
+
+  @override
+  String remove_ads_promo_daily(String daily) {
+    return '每天约 $daily，告别广告';
+  }
+
+  @override
+  String remove_ads_promo_plus(String price) {
+    return '每月 $price：无广告＋无限保存';
+  }
+
+  @override
+  String remove_ads_promo_simple(String price) {
+    return '每月 $price，隐藏所有广告';
+  }
 
   @override
   String get browser_open_in_external_failed => '无法在外部浏览器中打开';
@@ -1186,6 +1255,19 @@ class L10nZh extends L10n {
       '隐藏保存视频与观看时显示的所有广告，带来专注的使用体验';
 
   @override
+  String get premium_detail_premium_item07 => '高级视频播放器';
+
+  @override
+  String get premium_detail_premium_item07_desc =>
+      'A-B 循环、书签、仅音频播放和睡眠定时器，舒适观看想看的片段';
+
+  @override
+  String get unlock_sheet_title => '现已解锁的功能';
+
+  @override
+  String get unlock_sheet_hint => '在带有此标记的位置即可立即体验';
+
+  @override
   String get premium_detail_note => '3 天免费试用后将自动续费。\n随时可以取消。';
 
   @override
@@ -1694,6 +1776,10 @@ class L10nZh extends L10n {
 
   @override
   String get apple_signin_warning_continue => '继续使用 Apple';
+
+  @override
+  String get login_page_android_migration_note =>
+      '如果您计划从 iPhone 换到 Android，请使用 Google 登录。Apple 账户无法在 Android 上登录，将无法在那里恢复备份。';
 
   @override
   String get settings_page_manage_subscription => '管理订阅';
@@ -1902,6 +1988,60 @@ class L10nZhHans extends L10nZh {
   String get browser_open_in_external => '在外部浏览器中打开';
 
   @override
+  String get settings_page_feedback => '意见与建议';
+
+  @override
+  String get feedback_page_description => '欢迎反馈问题或告诉我们您想要的功能。我们会认真阅读并用于改进应用。';
+
+  @override
+  String get feedback_category_bug => '问题';
+
+  @override
+  String get feedback_category_request => '建议';
+
+  @override
+  String get feedback_category_other => '其他';
+
+  @override
+  String get feedback_message_hint => '请输入内容';
+
+  @override
+  String get feedback_message_label => '内容';
+
+  @override
+  String get feedback_contact_label => '回复邮箱（可选）';
+
+  @override
+  String get feedback_contact_note => '仅在需要回复时填写';
+
+  @override
+  String get feedback_info_note => '应用版本、设备系统和当前方案也会一并发送。';
+
+  @override
+  String get feedback_send => '发送';
+
+  @override
+  String get feedback_sent => '感谢您的反馈！开发者会阅读每一条消息。';
+
+  @override
+  String get feedback_failed => '发送失败。请检查网络后重试。';
+
+  @override
+  String get feedback_too_many => '短时间内发送次数过多，请稍后再试。';
+
+  @override
+  String get browser_block_hijack => '拦截恶意跳转';
+
+  @override
+  String get browser_block_hijack_desc => '防止点击透明广告等时打开新标签页或跳转到其他网站';
+
+  @override
+  String get browser_hijack_blocked => '已拦截跳转到外部网站';
+
+  @override
+  String get browser_hijack_open => '打开';
+
+  @override
   String get remove_ads_promo_message => '去除广告？';
 
   @override
@@ -1909,6 +2049,21 @@ class L10nZhHans extends L10nZh {
 
   @override
   String get remove_ads_promo_feature => '隐藏全部广告';
+
+  @override
+  String remove_ads_promo_daily(String daily) {
+    return '每天约 $daily，告别广告';
+  }
+
+  @override
+  String remove_ads_promo_plus(String price) {
+    return '每月 $price：无广告＋无限保存';
+  }
+
+  @override
+  String remove_ads_promo_simple(String price) {
+    return '每月 $price，隐藏所有广告';
+  }
 
   @override
   String get browser_open_in_external_failed => '无法在外部浏览器中打开';
@@ -2965,6 +3120,19 @@ class L10nZhHans extends L10nZh {
       '隐藏保存视频与观看时显示的所有广告，带来专注的使用体验';
 
   @override
+  String get premium_detail_premium_item07 => '高级视频播放器';
+
+  @override
+  String get premium_detail_premium_item07_desc =>
+      'A-B 循环、书签、仅音频播放和睡眠定时器，舒适观看想看的片段';
+
+  @override
+  String get unlock_sheet_title => '现已解锁的功能';
+
+  @override
+  String get unlock_sheet_hint => '在带有此标记的位置即可立即体验';
+
+  @override
   String get premium_detail_note => '3 天免费试用后将自动续费。\n随时可以取消。';
 
   @override
@@ -3473,6 +3641,10 @@ class L10nZhHans extends L10nZh {
 
   @override
   String get apple_signin_warning_continue => '继续使用 Apple';
+
+  @override
+  String get login_page_android_migration_note =>
+      '如果您计划从 iPhone 换到 Android，请使用 Google 登录。Apple 账户无法在 Android 上登录，将无法在那里恢复备份。';
 
   @override
   String get settings_page_manage_subscription => '管理订阅';

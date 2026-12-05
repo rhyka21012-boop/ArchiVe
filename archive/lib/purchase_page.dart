@@ -3,6 +3,8 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 
 import 'auth_service.dart';
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
+import 'plan_texture.dart';
 import 'chara.dart';
 import 'login_page.dart';
 import 'main.dart';
@@ -52,8 +54,7 @@ class _PurchasePageState extends State<PurchasePage>
       String? currentProductId;
       if (info.entitlements.all['Pro Plan']?.isActive ?? false) {
         current = 'Pro Plan';
-        currentProductId =
-            info.entitlements.all['Pro Plan']?.productIdentifier;
+        currentProductId = info.entitlements.all['Pro Plan']?.productIdentifier;
       } else if (info.entitlements.all['Premium Plan']?.isActive ?? false) {
         current = 'Premium Plan';
         currentProductId =
@@ -94,9 +95,10 @@ class _PurchasePageState extends State<PurchasePage>
 
   Package? _packageOf(Offering? offering, BillingPeriod period) {
     if (offering == null) return null;
-    final type = period == BillingPeriod.monthly
-        ? PackageType.monthly
-        : PackageType.annual;
+    final type =
+        period == BillingPeriod.monthly
+            ? PackageType.monthly
+            : PackageType.annual;
     for (final p in offering.availablePackages) {
       if (p.packageType == type) return p;
     }
@@ -151,10 +153,18 @@ class _PurchasePageState extends State<PurchasePage>
       await Purchases.purchasePackage(package);
       final info = await Purchases.getCustomerInfo();
       if (info.entitlements.all[entitlementId]?.isActive ?? false) {
+        // 解放された機能に NEW を出すため、再起動の前に記録する
+        // (Pro も Premium の機能を含むので、どちらの購入でも記録する)
+        await UnlockBadgesNotifier.recordPurchase(
+          tier == PurchaseTier.pro ? UnlockTier.pro : UnlockTier.premium,
+        );
         if (!mounted) return;
-        showPurchaseSuccessConfetti(context,
-            isPro: tier == PurchaseTier.pro);
-        await _completeDialog(colorScheme, tier == PurchaseTier.pro);
+        showPurchaseSuccessConfetti(context, isPro: tier == PurchaseTier.pro);
+        await _completeDialog(
+          colorScheme,
+          tier == PurchaseTier.pro,
+          showUnlocked: true,
+        );
         if (mounted) AppRestart.restart(context);
       }
     } catch (e) {
@@ -172,38 +182,50 @@ class _PurchasePageState extends State<PurchasePage>
   /// 購入 / 復元の完了ダイアログ。
   /// この画面は Pro と Premium の両方を扱うため、文言を切り替える。
   /// 復元で両方が有効なときは上位の Pro を表示する (紙吹雪の判定と揃える)。
-  Future<void> _completeDialog(ColorScheme colorScheme, bool isPro) async {
+  /// [showUnlocked] が true (新規購入) のときは、
+  /// 使えるようになった機能の一覧も見せる。復元では出さない。
+  Future<void> _completeDialog(
+    ColorScheme colorScheme,
+    bool isPro, {
+    bool showUnlocked = false,
+  }) async {
     final l = L10n.of(context)!;
-    final title = isPro
-        ? l.pro_detail_purchase_complete
-        : l.premium_detail_purchase_complete;
-    final body = isPro
-        ? l.pro_detail_restart_message
-        : l.premium_detail_restart_message;
+    final title =
+        isPro
+            ? l.pro_detail_purchase_complete
+            : l.premium_detail_purchase_complete;
+    final body =
+        isPro ? l.pro_detail_restart_message : l.premium_detail_restart_message;
     await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        backgroundColor: colorScheme.secondary,
-        title: Text(title),
-        content: CharaDialogContent(chara: Chara.thanks, message: body),
-        actions: [
-          TextButton(
-            style: ButtonStyle(
-              elevation: WidgetStateProperty.all(0),
-              backgroundColor: WidgetStateProperty.all(colorScheme.primary),
-              foregroundColor: WidgetStateProperty.all(Colors.white),
-              shape: WidgetStateProperty.all(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+      builder:
+          (_) => AlertDialog(
+            backgroundColor: colorScheme.secondary,
+            title: Text(title),
+            content: showUnlocked
+                ? UnlockedFeaturesContent(
+                    tier: isPro ? UnlockTier.pro : UnlockTier.premium,
+                    message: body,
+                  )
+                : CharaDialogContent(chara: Chara.thanks, message: body),
+            actions: [
+              TextButton(
+                style: ButtonStyle(
+                  elevation: WidgetStateProperty.all(0),
+                  backgroundColor: WidgetStateProperty.all(colorScheme.primary),
+                  foregroundColor: WidgetStateProperty.all(Colors.white),
+                  shape: WidgetStateProperty.all(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
+                child: Text(L10n.of(context)!.ok),
+                onPressed: () => Navigator.pop(context),
               ),
-            ),
-            child: Text(L10n.of(context)!.ok),
-            onPressed: () => Navigator.pop(context),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -213,7 +235,7 @@ class _PurchasePageState extends State<PurchasePage>
       final info = await Purchases.restorePurchases();
       final hasAny =
           (info.entitlements.all['Premium Plan']?.isActive ?? false) ||
-              (info.entitlements.all['Pro Plan']?.isActive ?? false);
+          (info.entitlements.all['Pro Plan']?.isActive ?? false);
       if (!mounted) return;
       if (hasAny) {
         final restoredPro =
@@ -242,9 +264,10 @@ class _PurchasePageState extends State<PurchasePage>
 
     final premiumSavings = _annualSavingsPercent(_premiumOffering);
     final proSavings = _annualSavingsPercent(_proOffering);
-    final maxSavings = [premiumSavings, proSavings]
-        .whereType<int>()
-        .fold<int?>(null, (max, v) => max == null ? v : (v > max ? v : max));
+    final maxSavings = [premiumSavings, proSavings].whereType<int>().fold<int?>(
+      null,
+      (max, v) => max == null ? v : (v > max ? v : max),
+    );
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -320,9 +343,10 @@ class _PurchasePageState extends State<PurchasePage>
   // ============================================================
   Widget _buildPeriodToggle(L10n l, ColorScheme colorScheme, int? maxSavings) {
     final isDark = colorScheme.brightness == Brightness.dark;
-    final bg = isDark
-        ? Colors.white.withValues(alpha: 0.06)
-        : Colors.black.withValues(alpha: 0.04);
+    final bg =
+        isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.black.withValues(alpha: 0.04);
 
     return Center(
       child: Container(
@@ -345,9 +369,10 @@ class _PurchasePageState extends State<PurchasePage>
               selected: _period == BillingPeriod.annual,
               onTap: () => setState(() => _period = BillingPeriod.annual),
               colorScheme: colorScheme,
-              savingsLabel: maxSavings != null
-                  ? l.premium_detail_save_percent(maxSavings.toString())
-                  : null,
+              savingsLabel:
+                  maxSavings != null
+                      ? l.premium_detail_save_percent(maxSavings.toString())
+                      : null,
             ),
           ],
         ),
@@ -388,8 +413,10 @@ class _PurchasePageState extends State<PurchasePage>
               if (savingsLabel != null) ...[
                 const SizedBox(width: 6),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF00897B),
                     borderRadius: BorderRadius.circular(10),
@@ -421,16 +448,19 @@ class _PurchasePageState extends State<PurchasePage>
     required Package? monthlyPackage,
   }) {
     final priceString = package.storeProduct.priceString;
-    final unitLabel = _period == BillingPeriod.monthly
-        ? l.premium_detail_per_month
-        : l.premium_detail_per_year;
+    final unitLabel =
+        _period == BillingPeriod.monthly
+            ? l.premium_detail_per_month
+            : l.premium_detail_per_year;
 
     // 年額 & 月額パッケージ両方存在時のみ「月額 × 12」を計算
     String? originalPriceString;
     if (_period == BillingPeriod.annual && monthlyPackage != null) {
       final monthlyPrice = monthlyPackage.storeProduct.price;
       final annualPrice = package.storeProduct.price;
-      if (monthlyPrice > 0 && annualPrice > 0 && annualPrice < monthlyPrice * 12) {
+      if (monthlyPrice > 0 &&
+          annualPrice > 0 &&
+          annualPrice < monthlyPrice * 12) {
         final referencePrice = monthlyPrice * 12;
         // 通貨記号は月額プランの priceString から取得 (例: "¥500" → "¥")
         final currency = _extractCurrencySymbol(
@@ -501,9 +531,10 @@ class _PurchasePageState extends State<PurchasePage>
   String _formatPrice(String currency, double value) {
     // 端数の丸め: 整数化できるなら整数、そうでなければ小数 2 桁
     final rounded = value.roundToDouble();
-    final formatted = (value == rounded)
-        ? rounded.toInt().toString()
-        : value.toStringAsFixed(2);
+    final formatted =
+        (value == rounded)
+            ? rounded.toInt().toString()
+            : value.toStringAsFixed(2);
     // カンマ区切り (日本円等の大きい数字向け)
     final withCommas = formatted.replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
@@ -523,21 +554,9 @@ class _PurchasePageState extends State<PurchasePage>
 
     return Container(
       decoration: BoxDecoration(
-        color: cardBg,
+        // 枠線なしで、プランの色 (無料はグレー) を淡く塗る
+        color: _tint(accentColor, cardBg, isDark),
         borderRadius: BorderRadius.circular(20),
-        border: isCurrent
-            ? Border.all(color: accentColor, width: 2)
-            : Border.all(
-                color: colorScheme.outline.withValues(alpha: 0.15),
-                width: 1,
-              ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
       child: Column(
@@ -647,8 +666,8 @@ class _PurchasePageState extends State<PurchasePage>
   Widget _buildPremiumCard(L10n l, ColorScheme colorScheme) {
     final pkg = _packageOf(_premiumOffering, _period);
     final monthlyPkg = _packageOf(_premiumOffering, BillingPeriod.monthly);
-    final isCurrent = _currentEntitlement == 'Premium Plan' &&
-        _currentPeriod == _period;
+    final isCurrent =
+        _currentEntitlement == 'Premium Plan' && _currentPeriod == _period;
     return _buildPlanCard(
       l: l,
       colorScheme: colorScheme,
@@ -656,16 +675,32 @@ class _PurchasePageState extends State<PurchasePage>
       tagline: null,
       icon: Icons.star,
       gradientColors: const [_gold, _goldLight, _gold],
+      textureKind: PlanTextureKind.gold,
       accentColor: _gold,
       package: pkg,
       monthlyPackage: monthlyPkg,
+      // 訴求力の強い順に並べる (広告非表示 → 保存数 → プレイヤー → 検索 → 統計)
       features: [
-        (title: l.premium_detail_premium_item01, desc: l.premium_detail_premium_item01_desc),
-        (title: l.premium_detail_premium_item02, desc: l.premium_detail_premium_item02_desc),
-        (title: l.premium_detail_premium_item03, desc: l.premium_detail_premium_item03_desc),
-        (title: l.premium_detail_premium_item04, desc: l.premium_detail_premium_item04_desc),
-        (title: l.premium_detail_premium_item05, desc: l.premium_detail_premium_item05_desc),
-        (title: l.premium_detail_premium_item06, desc: l.premium_detail_premium_item06_desc),
+        (
+          title: l.premium_detail_premium_item06,
+          desc: l.premium_detail_premium_item06_desc,
+        ),
+        (
+          title: l.premium_detail_premium_item01,
+          desc: l.premium_detail_premium_item01_desc,
+        ),
+        (
+          title: l.premium_detail_premium_item07,
+          desc: l.premium_detail_premium_item07_desc,
+        ),
+        (
+          title: l.premium_detail_premium_item04,
+          desc: l.premium_detail_premium_item04_desc,
+        ),
+        (
+          title: l.premium_detail_premium_item05,
+          desc: l.premium_detail_premium_item05_desc,
+        ),
       ],
       isCurrent: isCurrent,
       isPurchasing: _isPurchasingPremium,
@@ -689,17 +724,39 @@ class _PurchasePageState extends State<PurchasePage>
       tagline: l.plans_page_includes_premium,
       icon: Icons.diamond,
       gradientColors: const [_tealDeep, _tealMid, _tealLight],
+      textureKind: PlanTextureKind.water,
       accentColor: _tealMid,
       package: pkg,
       monthlyPackage: monthlyPkg,
       features: [
-        (title: l.pro_detail_feature_all_premium, desc: l.pro_detail_feature_all_premium_desc),
-        (title: l.pro_detail_feature_cloud_sync, desc: l.pro_detail_feature_cloud_sync_desc),
-        (title: l.pro_detail_feature_ai_tagging, desc: l.pro_detail_feature_ai_tagging_desc),
-        (title: l.pro_detail_feature_ai_recommend, desc: l.pro_detail_feature_ai_recommend_desc),
-        (title: l.pro_detail_feature_monthly_report, desc: l.pro_detail_feature_monthly_report_desc),
-        (title: l.pro_detail_feature_public_sharing, desc: l.pro_detail_feature_public_sharing_desc),
-        (title: l.pro_detail_feature_theme_teal, desc: l.pro_detail_feature_theme_teal_desc),
+        (
+          title: l.pro_detail_feature_all_premium,
+          desc: l.pro_detail_feature_all_premium_desc,
+        ),
+        (
+          title: l.pro_detail_feature_cloud_sync,
+          desc: l.pro_detail_feature_cloud_sync_desc,
+        ),
+        (
+          title: l.pro_detail_feature_ai_tagging,
+          desc: l.pro_detail_feature_ai_tagging_desc,
+        ),
+        (
+          title: l.pro_detail_feature_ai_recommend,
+          desc: l.pro_detail_feature_ai_recommend_desc,
+        ),
+        (
+          title: l.pro_detail_feature_monthly_report,
+          desc: l.pro_detail_feature_monthly_report_desc,
+        ),
+        (
+          title: l.pro_detail_feature_public_sharing,
+          desc: l.pro_detail_feature_public_sharing_desc,
+        ),
+        (
+          title: l.pro_detail_feature_theme_teal,
+          desc: l.pro_detail_feature_theme_teal_desc,
+        ),
       ],
       isCurrent: isCurrent,
       isPurchasing: _isPurchasingPro,
@@ -708,6 +765,11 @@ class _PurchasePageState extends State<PurchasePage>
     );
   }
 
+  /// プランの色を、カードの地の色に淡く重ねた色。
+  /// ダークモードは地が暗く色が沈むため、少し濃いめに重ねる
+  Color _tint(Color accent, Color base, bool isDark) =>
+      Color.alphaBlend(accent.withValues(alpha: isDark ? 0.22 : 0.15), base);
+
   Widget _buildPlanCard({
     required L10n l,
     required ColorScheme colorScheme,
@@ -715,6 +777,7 @@ class _PurchasePageState extends State<PurchasePage>
     required String? tagline,
     required IconData icon,
     required List<Color> gradientColors,
+    required PlanTextureKind textureKind,
     required Color accentColor,
     required Package? package,
     Package? monthlyPackage,
@@ -726,31 +789,14 @@ class _PurchasePageState extends State<PurchasePage>
   }) {
     final isDark = colorScheme.brightness == Brightness.dark;
     final cardBg = isDark ? const Color(0xFF1A1A1A) : Colors.white;
-    final gradient = LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: gradientColors,
-      stops: const [0.0, 0.5, 1.0],
-    );
-
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Container(
           decoration: BoxDecoration(
-            color: cardBg,
+            // 枠線なしで、プランの色を淡く塗る
+            color: _tint(accentColor, cardBg, isDark),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: accentColor, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: isPopular
-                    ? accentColor.withValues(alpha: 0.15)
-                    : Colors.black.withValues(alpha: isDark ? 0.4 : 0.06),
-                blurRadius: isPopular ? 24 : 10,
-                spreadRadius: 0,
-                offset: const Offset(0, 4),
-              ),
-            ],
           ),
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
           child: Column(
@@ -759,14 +805,15 @@ class _PurchasePageState extends State<PurchasePage>
               // タイトル行
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      gradient: gradient,
-                      borderRadius: BorderRadius.circular(12),
+                  PlanTexture(
+                    kind: textureKind,
+                    colors: gradientColors,
+                    borderRadius: BorderRadius.circular(12),
+                    child: SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Icon(icon, color: Colors.white, size: 22),
                     ),
-                    child: Icon(icon, color: Colors.white, size: 22),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -786,7 +833,9 @@ class _PurchasePageState extends State<PurchasePage>
                             tagline,
                             style: TextStyle(
                               fontSize: 11,
-                              color: colorScheme.onSurface.withValues(alpha: 0.6),
+                              color: colorScheme.onSurface.withValues(
+                                alpha: 0.6,
+                              ),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -819,28 +868,30 @@ class _PurchasePageState extends State<PurchasePage>
               // 価格 (年額の場合は「月額×12 を取消線」+ 現価格で割引訴求)
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: package != null
-                    ? _buildPriceBlock(
-                        key: ValueKey(
-                            '${package.storeProduct.priceString}_${_period.name}'),
-                        l: l,
-                        colorScheme: colorScheme,
-                        package: package,
-                        monthlyPackage: monthlyPackage,
-                      )
-                    : SizedBox(
-                        height: 32,
-                        child: Center(
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: accentColor,
+                child:
+                    package != null
+                        ? _buildPriceBlock(
+                          key: ValueKey(
+                            '${package.storeProduct.priceString}_${_period.name}',
+                          ),
+                          l: l,
+                          colorScheme: colorScheme,
+                          package: package,
+                          monthlyPackage: monthlyPackage,
+                        )
+                        : SizedBox(
+                          height: 32,
+                          child: Center(
+                            child: SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: accentColor,
+                              ),
                             ),
                           ),
                         ),
-                      ),
               ),
               const SizedBox(height: 18),
 
@@ -859,11 +910,7 @@ class _PurchasePageState extends State<PurchasePage>
                           color: accentColor.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          Icons.check,
-                          color: accentColor,
-                          size: 14,
-                        ),
+                        child: Icon(Icons.check, color: accentColor, size: 14),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -886,8 +933,9 @@ class _PurchasePageState extends State<PurchasePage>
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   height: 1.4,
-                                  color: colorScheme.onSurface
-                                      .withValues(alpha: 0.65),
+                                  color: colorScheme.onSurface.withValues(
+                                    alpha: 0.65,
+                                  ),
                                 ),
                               ),
                             ],
@@ -902,35 +950,19 @@ class _PurchasePageState extends State<PurchasePage>
               const SizedBox(height: 16),
 
               // CTA
+              // 購入できるときは動く模様を敷く。押したときの波紋が模様に
+              // 隠れないよう、模様の上に透明な Material を重ねてタップを受ける
               SizedBox(
                 width: double.infinity,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: isCurrent || isPurchasing || package == null
-                        ? null
-                        : onTap,
-                    borderRadius: BorderRadius.circular(14),
-                    child: Ink(
-                      decoration: BoxDecoration(
-                        gradient: isCurrent || package == null ? null : gradient,
-                        color: isCurrent ? Colors.grey.shade400 : null,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: isCurrent || package == null
-                            ? []
-                            : [
-                                BoxShadow(
-                                  color: accentColor.withValues(alpha: 0.4),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: isPurchasing
-                              ? const SizedBox(
+                child: Builder(
+                  builder: (context) {
+                    final active = !isCurrent && package != null;
+                    final label = Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Center(
+                        child:
+                            isPurchasing
+                                ? const SizedBox(
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(
@@ -938,7 +970,7 @@ class _PurchasePageState extends State<PurchasePage>
                                     color: Colors.white,
                                   ),
                                 )
-                              : Text(
+                                : Text(
                                   isCurrent
                                       ? l.plans_page_current_badge
                                       : l.premium_detail_start_trial,
@@ -949,10 +981,44 @@ class _PurchasePageState extends State<PurchasePage>
                                     letterSpacing: 0.3,
                                   ),
                                 ),
-                        ),
                       ),
-                    ),
-                  ),
+                    );
+                    final tappable = Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: !active || isPurchasing ? null : onTap,
+                        borderRadius: BorderRadius.circular(14),
+                        child: label,
+                      ),
+                    );
+                    if (!active) {
+                      return DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: isCurrent ? Colors.grey.shade400 : null,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: tappable,
+                      );
+                    }
+                    return DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: accentColor.withValues(alpha: 0.4),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: PlanTexture(
+                        kind: textureKind,
+                        colors: gradientColors,
+                        borderRadius: BorderRadius.circular(14),
+                        child: tappable,
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -964,10 +1030,8 @@ class _PurchasePageState extends State<PurchasePage>
           Positioned(
             top: -10,
             right: 18,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: gradient,
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
@@ -977,21 +1041,29 @@ class _PurchasePageState extends State<PurchasePage>
                   ),
                 ],
               ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.star, color: Colors.white, size: 12),
-                  SizedBox(width: 4),
-                  Text(
-                    'POPULAR',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
+              child: PlanTexture(
+                kind: textureKind,
+                colors: gradientColors,
+                borderRadius: BorderRadius.circular(20),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.star, color: Colors.white, size: 12),
+                      SizedBox(width: 4),
+                      Text(
+                        'POPULAR',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

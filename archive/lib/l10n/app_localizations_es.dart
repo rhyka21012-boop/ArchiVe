@@ -123,6 +123,67 @@ class L10nEs extends L10n {
   String get browser_open_in_external => 'Abrir en navegador externo';
 
   @override
+  String get settings_page_feedback => 'Comentarios y sugerencias';
+
+  @override
+  String get feedback_page_description =>
+      'Informa de un error o cuéntanos qué función te gustaría. Leemos todo y lo usamos para mejorar la app.';
+
+  @override
+  String get feedback_category_bug => 'Error';
+
+  @override
+  String get feedback_category_request => 'Sugerencia';
+
+  @override
+  String get feedback_category_other => 'Otro';
+
+  @override
+  String get feedback_message_hint => 'Escribe tu mensaje';
+
+  @override
+  String get feedback_message_label => 'Mensaje';
+
+  @override
+  String get feedback_contact_label => 'Correo para responderte (opcional)';
+
+  @override
+  String get feedback_contact_note => 'Solo si quieres recibir respuesta';
+
+  @override
+  String get feedback_info_note =>
+      'Se envían también la versión de la app, el sistema operativo y tu plan actual.';
+
+  @override
+  String get feedback_send => 'Enviar';
+
+  @override
+  String get feedback_sent =>
+      '¡Gracias por tus comentarios! El desarrollador lee todos los mensajes.';
+
+  @override
+  String get feedback_failed =>
+      'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get feedback_too_many =>
+      'Has enviado varios mensajes en poco tiempo. Inténtalo más tarde.';
+
+  @override
+  String get browser_block_hijack => 'Bloquear redirecciones no deseadas';
+
+  @override
+  String get browser_block_hijack_desc =>
+      'Evita que anuncios invisibles abran pestañas nuevas o te lleven a otros sitios al tocar';
+
+  @override
+  String get browser_hijack_blocked =>
+      'Se bloqueó una redirección a un sitio externo';
+
+  @override
+  String get browser_hijack_open => 'Abrir';
+
+  @override
   String get remove_ads_promo_message => '¿Quitar los anuncios?';
 
   @override
@@ -130,6 +191,21 @@ class L10nEs extends L10n {
 
   @override
   String get remove_ads_promo_feature => 'ocultar todos los anuncios';
+
+  @override
+  String remove_ads_promo_daily(String daily) {
+    return 'Sin anuncios por unos $daily al día';
+  }
+
+  @override
+  String remove_ads_promo_plus(String price) {
+    return 'Sin anuncios + guardado ilimitado por $price/mes';
+  }
+
+  @override
+  String remove_ads_promo_simple(String price) {
+    return 'Oculta todos los anuncios por $price/mes';
+  }
 
   @override
   String get browser_open_in_external_failed =>
@@ -1239,6 +1315,20 @@ class L10nEs extends L10n {
       'Oculta todos los anuncios al guardar o ver vídeos, para una experiencia enfocada';
 
   @override
+  String get premium_detail_premium_item07 => 'Reproductor de vídeo avanzado';
+
+  @override
+  String get premium_detail_premium_item07_desc =>
+      'Bucle A-B, marcadores, reproducción solo de audio y temporizador para ver a tu manera';
+
+  @override
+  String get unlock_sheet_title => 'Ya disponible para ti';
+
+  @override
+  String get unlock_sheet_hint =>
+      'Busca esta marca para probar las nuevas funciones';
+
+  @override
   String get premium_detail_note =>
       'Después de la prueba gratuita de 3 días, la suscripción se renovará automáticamente.\nCancela cuando quieras.';
 
@@ -1780,6 +1870,10 @@ class L10nEs extends L10n {
 
   @override
   String get apple_signin_warning_continue => 'Continuar con Apple';
+
+  @override
+  String get login_page_android_migration_note =>
+      'Si piensas cambiar de iPhone a Android, inicia sesión con Google. Las cuentas de Apple no pueden iniciar sesión en Android, por lo que no podrías restaurar tu copia de seguridad allí.';
 
   @override
   String get settings_page_manage_subscription => 'Gestionar suscripción';

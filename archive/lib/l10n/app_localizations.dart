@@ -338,6 +338,114 @@ abstract class L10n {
   /// **'外部ブラウザで開く'**
   String get browser_open_in_external;
 
+  /// No description provided for @settings_page_feedback.
+  ///
+  /// In ja, this message translates to:
+  /// **'ご意見・ご要望'**
+  String get settings_page_feedback;
+
+  /// No description provided for @feedback_page_description.
+  ///
+  /// In ja, this message translates to:
+  /// **'不具合のご報告や「こんな機能がほしい」など、お気軽にお送りください。今後の改善に役立てます。'**
+  String get feedback_page_description;
+
+  /// No description provided for @feedback_category_bug.
+  ///
+  /// In ja, this message translates to:
+  /// **'不具合'**
+  String get feedback_category_bug;
+
+  /// No description provided for @feedback_category_request.
+  ///
+  /// In ja, this message translates to:
+  /// **'要望'**
+  String get feedback_category_request;
+
+  /// No description provided for @feedback_category_other.
+  ///
+  /// In ja, this message translates to:
+  /// **'その他'**
+  String get feedback_category_other;
+
+  /// No description provided for @feedback_message_hint.
+  ///
+  /// In ja, this message translates to:
+  /// **'内容を入力してください'**
+  String get feedback_message_hint;
+
+  /// No description provided for @feedback_message_label.
+  ///
+  /// In ja, this message translates to:
+  /// **'内容'**
+  String get feedback_message_label;
+
+  /// No description provided for @feedback_contact_label.
+  ///
+  /// In ja, this message translates to:
+  /// **'返信先メールアドレス（任意）'**
+  String get feedback_contact_label;
+
+  /// No description provided for @feedback_contact_note.
+  ///
+  /// In ja, this message translates to:
+  /// **'返信が必要な場合のみご記入ください'**
+  String get feedback_contact_note;
+
+  /// No description provided for @feedback_info_note.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリのバージョン・端末の種類（OS）・ご利用中のプランも一緒に送信されます。'**
+  String get feedback_info_note;
+
+  /// No description provided for @feedback_send.
+  ///
+  /// In ja, this message translates to:
+  /// **'送信する'**
+  String get feedback_send;
+
+  /// No description provided for @feedback_sent.
+  ///
+  /// In ja, this message translates to:
+  /// **'ご意見ありがとうございました！いただいた内容はすべて開発者が確認します。'**
+  String get feedback_sent;
+
+  /// No description provided for @feedback_failed.
+  ///
+  /// In ja, this message translates to:
+  /// **'送信できませんでした。通信環境を確認して、もう一度お試しください。'**
+  String get feedback_failed;
+
+  /// No description provided for @feedback_too_many.
+  ///
+  /// In ja, this message translates to:
+  /// **'短時間に送信が続いたため、しばらくしてからお試しください。'**
+  String get feedback_too_many;
+
+  /// No description provided for @browser_block_hijack.
+  ///
+  /// In ja, this message translates to:
+  /// **'外部サイトへの勝手な移動をブロック'**
+  String get browser_block_hijack;
+
+  /// No description provided for @browser_block_hijack_desc.
+  ///
+  /// In ja, this message translates to:
+  /// **'透明な広告などをタップしたときに、別タブが開いたり別サイトへ飛ばされたりするのを防ぎます'**
+  String get browser_block_hijack_desc;
+
+  /// No description provided for @browser_hijack_blocked.
+  ///
+  /// In ja, this message translates to:
+  /// **'外部サイトへの移動をブロックしました'**
+  String get browser_hijack_blocked;
+
+  /// No description provided for @browser_hijack_open.
+  ///
+  /// In ja, this message translates to:
+  /// **'開く'**
+  String get browser_hijack_open;
+
   /// No description provided for @remove_ads_promo_message.
   ///
   /// In ja, this message translates to:
@@ -355,6 +463,24 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'広告を全て非表示にする'**
   String get remove_ads_promo_feature;
+
+  /// No description provided for @remove_ads_promo_daily.
+  ///
+  /// In ja, this message translates to:
+  /// **'1日あたり約{daily}で、広告ゼロに'**
+  String remove_ads_promo_daily(String daily);
+
+  /// No description provided for @remove_ads_promo_plus.
+  ///
+  /// In ja, this message translates to:
+  /// **'月{price}で広告なし＋保存数も無制限に'**
+  String remove_ads_promo_plus(String price);
+
+  /// No description provided for @remove_ads_promo_simple.
+  ///
+  /// In ja, this message translates to:
+  /// **'月{price}で、すべての広告を非表示に'**
+  String remove_ads_promo_simple(String price);
 
   /// No description provided for @browser_open_in_external_failed.
   ///
@@ -2348,6 +2474,30 @@ abstract class L10n {
   /// **'動画保存時や視聴中に表示される広告を全て非表示にして、集中できるUXに'**
   String get premium_detail_premium_item06_desc;
 
+  /// No description provided for @premium_detail_premium_item07.
+  ///
+  /// In ja, this message translates to:
+  /// **'高度な動画プレイヤー'**
+  String get premium_detail_premium_item07;
+
+  /// No description provided for @premium_detail_premium_item07_desc.
+  ///
+  /// In ja, this message translates to:
+  /// **'A-Bループ・ブックマーク・音声のみ再生・スリープタイマーで、見たい場面を快適に'**
+  String get premium_detail_premium_item07_desc;
+
+  /// No description provided for @unlock_sheet_title.
+  ///
+  /// In ja, this message translates to:
+  /// **'使えるようになった機能'**
+  String get unlock_sheet_title;
+
+  /// No description provided for @unlock_sheet_hint.
+  ///
+  /// In ja, this message translates to:
+  /// **'マークの付いた場所から、さっそく試せます'**
+  String get unlock_sheet_hint;
+
   /// No description provided for @premium_detail_note.
   ///
   /// In ja, this message translates to:
@@ -3325,6 +3475,12 @@ abstract class L10n {
   /// In ja, this message translates to:
   /// **'Apple で続行'**
   String get apple_signin_warning_continue;
+
+  /// No description provided for @login_page_android_migration_note.
+  ///
+  /// In ja, this message translates to:
+  /// **'iPhone から Android へ機種変更する予定がある場合は、Google でサインインしてください。Apple アカウントは Android ではサインインできず、バックアップを復元できません。'**
+  String get login_page_android_migration_note;
 
   /// No description provided for @settings_page_manage_subscription.
   ///

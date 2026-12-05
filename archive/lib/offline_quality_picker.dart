@@ -3,20 +3,21 @@ import 'package:flutter/material.dart';
 import 'l10n/app_localizations.dart';
 import 'notification_settings_service.dart';
 
-/// 通知が拒否されている場合に、理由を説明して設定画面へ誘導する。
+/// 通知が許可されていなければまず OS の許可ダイアログを出し、
+/// それでも拒否された場合に、理由を説明して設定画面へ誘導する。
 ///
 /// Android では通知を掲示できないと前景サービスが成立せず、OS から背景アプリ
 /// 扱いのままになるため、従量制 (モバイル) 回線でダウンロード中のソケットが
-/// 遮断される。Android は一度拒否された権限を再要求しても再表示しないので、
-/// 設定画面へ送るしか手がない。
+/// 遮断される。Android は完全に拒否された権限を再要求しても再表示しないので、
+/// その場合は設定画面へ送るしか手がない。
 ///
 /// ダウンロード自体は妨げない。開始前に案内し、「あとで」を選んでも続行する。
 /// iOS は通知が無くてもバックグラウンド転送が継続するため何もしない
-/// (サービス側の [NotificationSettingsService.isNotificationDenied] で判定)。
+/// (サービス側の [NotificationSettingsService.requestIfNotGranted] で判定)。
 Future<void> warnIfNotificationsBlockBackgroundDownload(
   BuildContext context,
 ) async {
-  if (!await NotificationSettingsService.isNotificationDenied()) return;
+  if (!await NotificationSettingsService.requestIfNotGranted()) return;
   if (!context.mounted) return;
   final l = L10n.of(context)!;
   final openSettings = await showDialog<bool>(

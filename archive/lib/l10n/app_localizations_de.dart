@@ -123,6 +123,68 @@ class L10nDe extends L10n {
   String get browser_open_in_external => 'Im externen Browser öffnen';
 
   @override
+  String get settings_page_feedback => 'Feedback & Wünsche';
+
+  @override
+  String get feedback_page_description =>
+      'Melde Fehler oder schreib uns, welche Funktion du dir wünschst. Wir lesen alles und verbessern die App damit.';
+
+  @override
+  String get feedback_category_bug => 'Fehler';
+
+  @override
+  String get feedback_category_request => 'Wunsch';
+
+  @override
+  String get feedback_category_other => 'Sonstiges';
+
+  @override
+  String get feedback_message_hint => 'Nachricht eingeben';
+
+  @override
+  String get feedback_message_label => 'Nachricht';
+
+  @override
+  String get feedback_contact_label => 'Antwort-E-Mail (optional)';
+
+  @override
+  String get feedback_contact_note =>
+      'Nur nötig, wenn du eine Antwort möchtest';
+
+  @override
+  String get feedback_info_note =>
+      'App-Version, Betriebssystem und aktueller Tarif werden mitgesendet.';
+
+  @override
+  String get feedback_send => 'Senden';
+
+  @override
+  String get feedback_sent =>
+      'Danke für dein Feedback! Der Entwickler liest jede Nachricht.';
+
+  @override
+  String get feedback_failed =>
+      'Senden fehlgeschlagen. Bitte prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get feedback_too_many =>
+      'Du hast in kurzer Zeit mehrere Nachrichten gesendet. Bitte versuche es später erneut.';
+
+  @override
+  String get browser_block_hijack => 'Unerwünschte Weiterleitungen blockieren';
+
+  @override
+  String get browser_block_hijack_desc =>
+      'Verhindert, dass unsichtbare Werbung beim Tippen neue Tabs öffnet oder auf andere Seiten weiterleitet';
+
+  @override
+  String get browser_hijack_blocked =>
+      'Weiterleitung zu einer externen Seite blockiert';
+
+  @override
+  String get browser_hijack_open => 'Öffnen';
+
+  @override
   String get remove_ads_promo_message => 'Werbung entfernen?';
 
   @override
@@ -130,6 +192,21 @@ class L10nDe extends L10n {
 
   @override
   String get remove_ads_promo_feature => 'alle Anzeigen ausblenden';
+
+  @override
+  String remove_ads_promo_daily(String daily) {
+    return 'Werbefrei für etwa $daily pro Tag';
+  }
+
+  @override
+  String remove_ads_promo_plus(String price) {
+    return 'Keine Werbung + unbegrenzt speichern für $price/Monat';
+  }
+
+  @override
+  String remove_ads_promo_simple(String price) {
+    return 'Alle Werbung ausblenden für $price/Monat';
+  }
 
   @override
   String get browser_open_in_external_failed =>
@@ -1235,6 +1312,20 @@ class L10nDe extends L10n {
       'Blendet alle Anzeigen beim Speichern oder Ansehen von Videos aus — für eine fokussierte Erfahrung';
 
   @override
+  String get premium_detail_premium_item07 => 'Erweiterter Videoplayer';
+
+  @override
+  String get premium_detail_premium_item07_desc =>
+      'A-B-Schleife, Lesezeichen, reine Audiowiedergabe und Sleep-Timer für komfortables Ansehen';
+
+  @override
+  String get unlock_sheet_title => 'Jetzt für dich freigeschaltet';
+
+  @override
+  String get unlock_sheet_hint =>
+      'Probiere die neuen Funktionen dort aus, wo dieses Zeichen erscheint';
+
+  @override
   String get premium_detail_note =>
       'Nach der 3-tägigen kostenlosen Testphase wird das Abonnement automatisch verlängert.\nJederzeit kündbar.';
 
@@ -1776,6 +1867,10 @@ class L10nDe extends L10n {
 
   @override
   String get apple_signin_warning_continue => 'Mit Apple fortfahren';
+
+  @override
+  String get login_page_android_migration_note =>
+      'Wenn du vom iPhone zu Android wechseln möchtest, melde dich bitte mit Google an. Apple-Konten können unter Android nicht verwendet werden, daher lässt sich dein Backup dort nicht wiederherstellen.';
 
   @override
   String get settings_page_manage_subscription => 'Abonnement verwalten';

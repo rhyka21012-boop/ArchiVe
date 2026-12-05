@@ -20,6 +20,7 @@ import 'analitics_page.dart';
 import 'setting_page.dart';
 import 'my_ad_widget.dart';
 import 'ad_badge_provider.dart';
+import 'unlock_badges.dart';
 import 'l10n/app_localizations.dart';
 import 'home_tab_index_provider.dart';
 import 'save_limit_helper.dart';
@@ -631,6 +632,10 @@ class _MainPageState extends ConsumerState<MainPage>
     }
   }
 
+  /// ボトムナビでの設定タブの位置 (_pages の並びと一致させる)
+  static const _kSettingsTabIndex = 4;
+  static const _kAnalyticsTabIndex = 3;
+
   // BottomNavigationBarのタップイベント
   void _onItemTapped(int index) {
     // 「ブラウザ」タブを再タップした場合は、現在ページの一番上へスクロール
@@ -640,6 +645,12 @@ class _MainPageState extends ConsumerState<MainPage>
     }
     setState(() => _selectedIndex = index);
     ref.read(homeTabIndexProvider.notifier).state = _selectedIndex;
+    if (index == _kSettingsTabIndex) {
+      ref.read(navAdBadgeSeenTodayProvider.notifier).markSeen();
+    }
+    if (index == _kAnalyticsTabIndex) {
+      ref.read(unlockBadgesProvider.notifier).markSeen(UnlockFeature.analytics);
+    }
     // ホームに来たらランダム表示を引き直す
     if (index == 0) {
       ref.read(homeVisitCounterProvider.notifier).state++;
@@ -653,6 +664,14 @@ class _MainPageState extends ConsumerState<MainPage>
         setState(() {
           _selectedIndex = next;
         });
+        if (next == _kSettingsTabIndex) {
+          ref.read(navAdBadgeSeenTodayProvider.notifier).markSeen();
+        }
+        if (next == _kAnalyticsTabIndex) {
+          ref
+              .read(unlockBadgesProvider.notifier)
+              .markSeen(UnlockFeature.analytics);
+        }
         // 設定画面など、タップ以外の経路でホームへ戻った場合も引き直す。
         // (タップ経路は _onItemTapped 側で数えており、そちらは先に
         //  _selectedIndex を更新するのでこの分岐に入らない = 二重に数えない)
@@ -663,8 +682,18 @@ class _MainPageState extends ConsumerState<MainPage>
     });
 
     final watchedAdToday = ref.watch(adBadgeProvider);
-    // Premium（Pro含む）加入者には赤バッジ非表示
-    final showAdBadge = watchedAdToday < 3 && !_isPremium;
+    // Premium（Pro含む）加入者には赤バッジ非表示。
+    // その日すでに設定タブを開いていれば、もう出さない
+    final navBadgeSeen = ref.watch(navAdBadgeSeenTodayProvider);
+    final showAdBadge = watchedAdToday < 3 && !_isPremium && !navBadgeSeen;
+    final unlockNew = ref.watch(unlockBadgesProvider);
+    // 分析タブの中に解放された機能がある間は点を出す (Premium の分析は金、
+    // Pro の月次レポートはティール)
+    final analyticsDotTier = unlockNew.contains(UnlockFeature.analytics)
+        ? UnlockTier.premium
+        : unlockNew.contains(UnlockFeature.monthlyReport)
+            ? UnlockTier.pro
+            : null;
     final colorScheme = Theme.of(context).colorScheme;
 
     // ダウンロード進捗: リストアイコンをインジケータに差し替え。
@@ -754,7 +783,19 @@ class _MainPageState extends ConsumerState<MainPage>
                       label: L10n.of(context)!.main_page_browser,
                     ),
                     BottomNavigationBarItem(
-                      icon: const Icon(MyFlutterApp.graph),
+                      // 購入で解放された分析機能を、初回だけ金色の点で知らせる
+                      icon: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          const Icon(MyFlutterApp.graph),
+                          if (analyticsDotTier != null)
+                            Positioned(
+                              right: -2,
+                              top: -2,
+                              child: UnlockDot(tier: analyticsDotTier),
+                            ),
+                        ],
+                      ),
                       label: L10n.of(context)!.main_page_analytics,
                     ),
                     BottomNavigationBarItem(
@@ -811,6 +852,10 @@ class _MainPageState extends ConsumerState<MainPage>
         // Premium または Pro のどちらでも「有料 = 広告非表示」扱い
         _isPremium = isPremium || isPro;
       });
+      // 解放された機能の NEW 表示を判定する (既存加入者の判定もここで行う)
+      ref
+          .read(unlockBadgesProvider.notifier)
+          .syncPaid(isPremium: isPremium, isPro: isPro);
 
       // Premium 限定（gold）解除時、または Pro 限定（teal）解除時のみ既定に戻す
       // その他のカラーは無料でも変更可能なので保持
@@ -882,6 +927,32 @@ class _MainPageState extends ConsumerState<MainPage>
     }
   }
 
+  /// version.json のお知らせ文を端末の言語で選ぶ。
+  ///
+  /// `messages` は言語ごとの文言 (キーは ARB と同じ: ja / en / zh-Hans など)。
+  /// 該当言語が無ければ英語、それも無ければ従来の `message` を使う
+  /// (`message` は messages に対応していない古いアプリ向けにも残している)。
+  String _localizedUpdateMessage(
+    BuildContext context,
+    Map<String, dynamic> data,
+  ) {
+    final fallback = data["message"]?.toString() ?? '';
+    final messages = data["messages"];
+    if (messages is! Map) return fallback;
+    final locale = Localizations.localeOf(context);
+    final candidates = [
+      if (locale.scriptCode != null)
+        '${locale.languageCode}-${locale.scriptCode}',
+      locale.languageCode,
+      'en',
+    ];
+    for (final key in candidates) {
+      final text = messages[key];
+      if (text is String && text.trim().isNotEmpty) return text;
+    }
+    return fallback;
+  }
+
   //アップデートダイアログ
   void _showUpdateDialog(
     BuildContext context,
@@ -896,7 +967,10 @@ class _MainPageState extends ConsumerState<MainPage>
       builder:
           (_) => AlertDialog(
             title: Text(L10n.of(context)!.main_page_update_info),
-            content: Text(data["message"]),
+            // 改修内容を載せると長くなるためスクロール可能にする
+            content: SingleChildScrollView(
+              child: Text(_localizedUpdateMessage(context, data)),
+            ),
             actions: [
               if (!force)
                 TextButton(

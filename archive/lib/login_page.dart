@@ -190,6 +190,10 @@ class _LoginPageState extends State<LoginPage> {
               else ...[
                 // Apple は iOS で必須（他のサインインを提供する場合）
                 if (Platform.isIOS) ...[
+                  // Apple を選んでから機種変更に気づくと復元できないため、
+                  // ボタンを押す前に目に入る位置で案内する
+                  _buildMigrationNote(colorScheme, l),
+                  const SizedBox(height: 16),
                   _buildSignInButton(
                     label: l.login_with_apple,
                     icon: Icons.apple,
@@ -212,6 +216,30 @@ class _LoginPageState extends State<LoginPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildMigrationNote(ColorScheme colorScheme, L10n l) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colorScheme.primary.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, size: 20, color: colorScheme.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l.login_page_android_migration_note,
+              style: const TextStyle(fontSize: 12, height: 1.5),
+            ),
+          ),
+        ],
       ),
     );
   }

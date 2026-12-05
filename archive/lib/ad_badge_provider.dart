@@ -36,3 +36,34 @@ class AdBadgeNotifier extends StateNotifier<int> {
     }
   }
 }
+
+/// ボトムナビ (設定タブ) の赤バッジを、今日はもう出さないか。
+///
+/// 設定タブを一度開けば「広告を見て +1」の存在は伝わるので、
+/// その日はバッジを消して目障りにならないようにする。日付が変われば再び出す。
+/// 設定画面内のバッジ (広告視聴の行) はこの対象外で、従来どおり表示する。
+final navAdBadgeSeenTodayProvider =
+    StateNotifierProvider<NavAdBadgeSeenNotifier, bool>((ref) {
+  return NavAdBadgeSeenNotifier()..load();
+});
+
+class NavAdBadgeSeenNotifier extends StateNotifier<bool> {
+  NavAdBadgeSeenNotifier() : super(false);
+
+  static const _kPrefSeenDate = 'nav_ad_badge_seen_date';
+
+  static String _today() => DateTime.now().toIso8601String().substring(0, 10);
+
+  Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    state = prefs.getString(_kPrefSeenDate) == _today();
+  }
+
+  /// 設定タブを開いたときに呼ぶ
+  Future<void> markSeen() async {
+    if (state) return;
+    state = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kPrefSeenDate, _today());
+  }
+}

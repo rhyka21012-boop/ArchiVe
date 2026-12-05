@@ -38,9 +38,51 @@
   "browser_home_history_clear_confirm": "履歴を全て削除しますか？",
   "browser_home_favorites": "お気に入りサイト",
   "browser_open_in_external": "外部ブラウザで開く",
+  "settings_page_feedback": "ご意見・ご要望",
+  "feedback_page_description": "不具合のご報告や「こんな機能がほしい」など、お気軽にお送りください。今後の改善に役立てます。",
+  "feedback_category_bug": "不具合",
+  "feedback_category_request": "要望",
+  "feedback_category_other": "その他",
+  "feedback_message_hint": "内容を入力してください",
+  "feedback_message_label": "内容",
+  "feedback_contact_label": "返信先メールアドレス（任意）",
+  "feedback_contact_note": "返信が必要な場合のみご記入ください",
+  "feedback_info_note": "アプリのバージョン・端末の種類（OS）・ご利用中のプランも一緒に送信されます。",
+  "feedback_send": "送信する",
+  "feedback_sent": "ご意見ありがとうございました！いただいた内容はすべて開発者が確認します。",
+  "feedback_failed": "送信できませんでした。通信環境を確認して、もう一度お試しください。",
+  "feedback_too_many": "短時間に送信が続いたため、しばらくしてからお試しください。",
+  "browser_block_hijack": "外部サイトへの勝手な移動をブロック",
+  "browser_block_hijack_desc": "透明な広告などをタップしたときに、別タブが開いたり別サイトへ飛ばされたりするのを防ぎます",
+  "browser_hijack_blocked": "外部サイトへの移動をブロックしました",
+  "browser_hijack_open": "開く",
   "remove_ads_promo_message": "広告を非表示にするには？",
   "remove_ads_promo_action": "Premium",
   "remove_ads_promo_feature": "広告を全て非表示にする",
+  "remove_ads_promo_daily": "1日あたり約{daily}で、広告ゼロに",
+  "@remove_ads_promo_daily": {
+    "placeholders": {
+      "daily": {
+        "type": "String"
+      }
+    }
+  },
+  "remove_ads_promo_plus": "月{price}で広告なし＋保存数も無制限に",
+  "@remove_ads_promo_plus": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "remove_ads_promo_simple": "月{price}で、すべての広告を非表示に",
+  "@remove_ads_promo_simple": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "browser_open_in_external_failed": "外部ブラウザで開けませんでした",
   "main_page_analytics": "統計",
   "main_page_settings": "設定",
@@ -400,6 +442,10 @@
   "premium_detail_premium_item05_desc": "評価分布、視聴回数TOP5、出演者/タグ別ランキングをグラフで可視化",
   "premium_detail_premium_item06": "広告を完全に非表示",
   "premium_detail_premium_item06_desc": "動画保存時や視聴中に表示される広告を全て非表示にして、集中できるUXに",
+  "premium_detail_premium_item07": "高度な動画プレイヤー",
+  "premium_detail_premium_item07_desc": "A-Bループ・ブックマーク・音声のみ再生・スリープタイマーで、見たい場面を快適に",
+  "unlock_sheet_title": "使えるようになった機能",
+  "unlock_sheet_hint": "マークの付いた場所から、さっそく試せます",
   "premium_detail_note": "3日間の無料トライアル後、自動的に課金されます。\nいつでもキャンセルできます。",
   "premium_detail_restore_not_found": "購入履歴が見つかりませんでした",
   "premium_detail_free_trial_badge": "3日間無料",
@@ -594,6 +640,7 @@
   "apple_signin_warning_title": "Apple アカウントでサインインしますか？",
   "apple_signin_warning_description": "Apple アカウントは Android 端末ではサインインできず、データを共有できません。複数端末で共有する場合は Google アカウントをお勧めします。",
   "apple_signin_warning_continue": "Apple で続行",
+  "login_page_android_migration_note": "iPhone から Android へ機種変更する予定がある場合は、Google でサインインしてください。Apple アカウントは Android ではサインインできず、バックアップを復元できません。",
   "settings_page_manage_subscription": "サブスクリプションを管理",
   "search_page_ai_recommend_title": "AIおすすめ",
   "search_page_ai_recommend_subtitle": "ライブラリ傾向から関連キーワードを提案",

@@ -12,6 +12,7 @@ import 'subscription_prompt_dialog.dart';
 import 'pro_detail.dart';
 import 'ai_service.dart';
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
 import 'rating_label_provider.dart';
 import 'circle_app_bar_icon.dart';
 import 'theme_provider.dart';
@@ -314,13 +315,29 @@ class AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+Row(
+                      children: [
+                        Flexible(
+                          child: Text(
                       l.analytics_monthly_report_title,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
+                    ),
+                        ),
+                        // 購入で解放された直後だけ NEW を出す
+                        if (ref
+                            .watch(unlockBadgesProvider)
+                            .contains(UnlockFeature.monthlyReport)) ...[
+                          const SizedBox(width: 6),
+                          const UnlockNewBadge(
+                            tier: UnlockTier.pro,
+                            onColored: true,
+                          ),
+                        ],
+                      ],
                     ),
                     Text(
                       l.analytics_monthly_report_subtitle(_kReportDays),
@@ -441,6 +458,9 @@ class AnalyticsPageState extends ConsumerState<AnalyticsPage> {
       if (!mounted) return;
       setState(() => _isPro = true);
     }
+    ref
+        .read(unlockBadgesProvider.notifier)
+        .markSeen(UnlockFeature.monthlyReport);
     setState(() => _isLoadingReport = true);
     try {
       final result = await AiService.getMonthlyReport(force: force);

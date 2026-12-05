@@ -124,6 +124,66 @@ class L10nEn extends L10n {
   String get browser_open_in_external => 'Open in external browser';
 
   @override
+  String get settings_page_feedback => 'Feedback & Requests';
+
+  @override
+  String get feedback_page_description =>
+      'Report a bug or tell us about a feature you\'d like. We read everything and use it to improve the app.';
+
+  @override
+  String get feedback_category_bug => 'Bug';
+
+  @override
+  String get feedback_category_request => 'Request';
+
+  @override
+  String get feedback_category_other => 'Other';
+
+  @override
+  String get feedback_message_hint => 'Write your message';
+
+  @override
+  String get feedback_message_label => 'Message';
+
+  @override
+  String get feedback_contact_label => 'Reply email (optional)';
+
+  @override
+  String get feedback_contact_note => 'Only needed if you\'d like a reply';
+
+  @override
+  String get feedback_info_note =>
+      'Your app version, device OS and current plan are sent along with your message.';
+
+  @override
+  String get feedback_send => 'Send';
+
+  @override
+  String get feedback_sent =>
+      'Thank you for your feedback! The developer reads every message.';
+
+  @override
+  String get feedback_failed =>
+      'Couldn\'t send. Please check your connection and try again.';
+
+  @override
+  String get feedback_too_many =>
+      'You\'ve sent several messages in a short time. Please try again later.';
+
+  @override
+  String get browser_block_hijack => 'Block unwanted redirects';
+
+  @override
+  String get browser_block_hijack_desc =>
+      'Stops invisible ads from opening new tabs or sending you to other sites when you tap';
+
+  @override
+  String get browser_hijack_blocked => 'Blocked a redirect to an external site';
+
+  @override
+  String get browser_hijack_open => 'Open';
+
+  @override
   String get remove_ads_promo_message => 'Want to remove ads?';
 
   @override
@@ -131,6 +191,21 @@ class L10nEn extends L10n {
 
   @override
   String get remove_ads_promo_feature => 'hide all ads';
+
+  @override
+  String remove_ads_promo_daily(String daily) {
+    return 'Go ad-free for about $daily a day';
+  }
+
+  @override
+  String remove_ads_promo_plus(String price) {
+    return 'No ads + unlimited saves for $price/month';
+  }
+
+  @override
+  String remove_ads_promo_simple(String price) {
+    return 'Hide all ads for $price/month';
+  }
 
   @override
   String get browser_open_in_external_failed =>
@@ -1219,6 +1294,19 @@ class L10nEn extends L10n {
       'Hide all ads shown while saving or watching videos, for a focused UX';
 
   @override
+  String get premium_detail_premium_item07 => 'Advanced video player';
+
+  @override
+  String get premium_detail_premium_item07_desc =>
+      'A-B loop, bookmarks, audio-only playback and sleep timer for watching just the way you like';
+
+  @override
+  String get unlock_sheet_title => 'Now available to you';
+
+  @override
+  String get unlock_sheet_hint => 'Look for this mark to try the new features';
+
+  @override
   String get premium_detail_note =>
       'After the 3-day free trial, the subscription will renew automatically.\nCancel anytime.';
 
@@ -1750,6 +1838,10 @@ class L10nEn extends L10n {
 
   @override
   String get apple_signin_warning_continue => 'Continue with Apple';
+
+  @override
+  String get login_page_android_migration_note =>
+      'If you plan to switch from iPhone to Android, please sign in with Google. Apple accounts cannot sign in on Android, so your backup could not be restored there.';
 
   @override
   String get settings_page_manage_subscription => 'Manage Subscription';

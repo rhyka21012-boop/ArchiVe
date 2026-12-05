@@ -35,6 +35,7 @@ import 'premium_detail.dart';
 import 'pro_detail.dart';
 import 'ai_service.dart';
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
 import 'chara.dart';
 import 'tutorial_page.dart';
 import 'random_image_reload_provider.dart';
@@ -1818,6 +1819,9 @@ class _DetailPageState extends ConsumerState<DetailPage> {
                                 if (!bought) return;
                                 setState(() => _isPremium = true);
                               }
+                              ref
+                                  .read(unlockBadgesProvider.notifier)
+                                  .markSeen(UnlockFeature.addImage);
                               _addLocalImage();
                             },
                           ),
@@ -3157,6 +3161,16 @@ class _DetailPageState extends ConsumerState<DetailPage> {
                 ),
               ),
             ),
+            // Pro 購入直後は、回数制限が外れたことを NEW で知らせる
+            if (_isPro &&
+                ref
+                    .watch(unlockBadgesProvider)
+                    .contains(UnlockFeature.aiTagging))
+              const Positioned(
+                top: -6,
+                right: -4,
+                child: UnlockNewBadge(tier: UnlockTier.pro, onColored: true),
+              ),
             // 非 Pro ユーザー向けの「今日だけ非表示」× ボタン
             if (!_isPro)
               Positioned(
@@ -3202,6 +3216,9 @@ class _DetailPageState extends ConsumerState<DetailPage> {
     if (!_isPro && _aiLastUsedDate == _todayKey()) {
       await _showAiDailyLimitDialog();
       return;
+    }
+    if (_isPro) {
+      ref.read(unlockBadgesProvider.notifier).markSeen(UnlockFeature.aiTagging);
     }
 
     setState(() => _isFetchingAi = true);
@@ -3930,6 +3947,12 @@ class _DetailPageState extends ConsumerState<DetailPage> {
           if (locked) ...[
             const SizedBox(width: 4),
             Icon(Icons.lock, color: color, size: 12),
+          ] else if (ref
+              .watch(unlockBadgesProvider)
+              .contains(UnlockFeature.addImage)) ...[
+            // 購入で解放された直後は、鍵の位置に NEW を出す
+            const SizedBox(width: 6),
+            const UnlockNewBadge(),
           ],
         ],
       ),

@@ -123,6 +123,62 @@ class L10nJa extends L10n {
   String get browser_open_in_external => '外部ブラウザで開く';
 
   @override
+  String get settings_page_feedback => 'ご意見・ご要望';
+
+  @override
+  String get feedback_page_description =>
+      '不具合のご報告や「こんな機能がほしい」など、お気軽にお送りください。今後の改善に役立てます。';
+
+  @override
+  String get feedback_category_bug => '不具合';
+
+  @override
+  String get feedback_category_request => '要望';
+
+  @override
+  String get feedback_category_other => 'その他';
+
+  @override
+  String get feedback_message_hint => '内容を入力してください';
+
+  @override
+  String get feedback_message_label => '内容';
+
+  @override
+  String get feedback_contact_label => '返信先メールアドレス（任意）';
+
+  @override
+  String get feedback_contact_note => '返信が必要な場合のみご記入ください';
+
+  @override
+  String get feedback_info_note => 'アプリのバージョン・端末の種類（OS）・ご利用中のプランも一緒に送信されます。';
+
+  @override
+  String get feedback_send => '送信する';
+
+  @override
+  String get feedback_sent => 'ご意見ありがとうございました！いただいた内容はすべて開発者が確認します。';
+
+  @override
+  String get feedback_failed => '送信できませんでした。通信環境を確認して、もう一度お試しください。';
+
+  @override
+  String get feedback_too_many => '短時間に送信が続いたため、しばらくしてからお試しください。';
+
+  @override
+  String get browser_block_hijack => '外部サイトへの勝手な移動をブロック';
+
+  @override
+  String get browser_block_hijack_desc =>
+      '透明な広告などをタップしたときに、別タブが開いたり別サイトへ飛ばされたりするのを防ぎます';
+
+  @override
+  String get browser_hijack_blocked => '外部サイトへの移動をブロックしました';
+
+  @override
+  String get browser_hijack_open => '開く';
+
+  @override
   String get remove_ads_promo_message => '広告を非表示にするには？';
 
   @override
@@ -130,6 +186,21 @@ class L10nJa extends L10n {
 
   @override
   String get remove_ads_promo_feature => '広告を全て非表示にする';
+
+  @override
+  String remove_ads_promo_daily(String daily) {
+    return '1日あたり約$dailyで、広告ゼロに';
+  }
+
+  @override
+  String remove_ads_promo_plus(String price) {
+    return '月$priceで広告なし＋保存数も無制限に';
+  }
+
+  @override
+  String remove_ads_promo_simple(String price) {
+    return '月$priceで、すべての広告を非表示に';
+  }
 
   @override
   String get browser_open_in_external_failed => '外部ブラウザで開けませんでした';
@@ -1198,6 +1269,19 @@ class L10nJa extends L10n {
       '動画保存時や視聴中に表示される広告を全て非表示にして、集中できるUXに';
 
   @override
+  String get premium_detail_premium_item07 => '高度な動画プレイヤー';
+
+  @override
+  String get premium_detail_premium_item07_desc =>
+      'A-Bループ・ブックマーク・音声のみ再生・スリープタイマーで、見たい場面を快適に';
+
+  @override
+  String get unlock_sheet_title => '使えるようになった機能';
+
+  @override
+  String get unlock_sheet_hint => 'マークの付いた場所から、さっそく試せます';
+
+  @override
   String get premium_detail_note => '3日間の無料トライアル後、自動的に課金されます。\nいつでもキャンセルできます。';
 
   @override
@@ -1709,6 +1793,10 @@ class L10nJa extends L10n {
 
   @override
   String get apple_signin_warning_continue => 'Apple で続行';
+
+  @override
+  String get login_page_android_migration_note =>
+      'iPhone から Android へ機種変更する予定がある場合は、Google でサインインしてください。Apple アカウントは Android ではサインインできず、バックアップを復元できません。';
 
   @override
   String get settings_page_manage_subscription => 'サブスクリプションを管理';

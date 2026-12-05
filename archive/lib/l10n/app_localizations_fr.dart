@@ -124,6 +124,68 @@ class L10nFr extends L10n {
   String get browser_open_in_external => 'Ouvrir dans un navigateur externe';
 
   @override
+  String get settings_page_feedback => 'Avis et suggestions';
+
+  @override
+  String get feedback_page_description =>
+      'Signalez un bug ou dites-nous quelle fonctionnalité vous aimeriez. Nous lisons tout pour améliorer l\'app.';
+
+  @override
+  String get feedback_category_bug => 'Bug';
+
+  @override
+  String get feedback_category_request => 'Suggestion';
+
+  @override
+  String get feedback_category_other => 'Autre';
+
+  @override
+  String get feedback_message_hint => 'Saisissez votre message';
+
+  @override
+  String get feedback_message_label => 'Message';
+
+  @override
+  String get feedback_contact_label => 'E-mail de réponse (facultatif)';
+
+  @override
+  String get feedback_contact_note =>
+      'Uniquement si vous souhaitez une réponse';
+
+  @override
+  String get feedback_info_note =>
+      'La version de l\'app, le système d\'exploitation et votre forfait actuel sont envoyés avec votre message.';
+
+  @override
+  String get feedback_send => 'Envoyer';
+
+  @override
+  String get feedback_sent =>
+      'Merci pour votre avis ! Le développeur lit chaque message.';
+
+  @override
+  String get feedback_failed =>
+      'Échec de l\'envoi. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get feedback_too_many =>
+      'Vous avez envoyé plusieurs messages en peu de temps. Réessayez plus tard.';
+
+  @override
+  String get browser_block_hijack => 'Bloquer les redirections indésirables';
+
+  @override
+  String get browser_block_hijack_desc =>
+      'Empêche les publicités invisibles d\'ouvrir de nouveaux onglets ou de vous rediriger vers d\'autres sites lorsque vous touchez l\'écran';
+
+  @override
+  String get browser_hijack_blocked =>
+      'Redirection vers un site externe bloquée';
+
+  @override
+  String get browser_hijack_open => 'Ouvrir';
+
+  @override
   String get remove_ads_promo_message => 'Retirer les publicités ?';
 
   @override
@@ -131,6 +193,21 @@ class L10nFr extends L10n {
 
   @override
   String get remove_ads_promo_feature => 'masquer toutes les publicités';
+
+  @override
+  String remove_ads_promo_daily(String daily) {
+    return 'Zéro pub pour environ $daily par jour';
+  }
+
+  @override
+  String remove_ads_promo_plus(String price) {
+    return 'Sans pub + sauvegardes illimitées pour $price/mois';
+  }
+
+  @override
+  String remove_ads_promo_simple(String price) {
+    return 'Masquez toutes les pubs pour $price/mois';
+  }
 
   @override
   String get browser_open_in_external_failed =>
@@ -1237,6 +1314,20 @@ class L10nFr extends L10n {
       'Masque toutes les pubs affichées lors de l\'enregistrement ou du visionnage, pour une UX concentrée';
 
   @override
+  String get premium_detail_premium_item07 => 'Lecteur vidéo avancé';
+
+  @override
+  String get premium_detail_premium_item07_desc =>
+      'Boucle A-B, signets, lecture audio seule et minuterie de mise en veille pour regarder à votre façon';
+
+  @override
+  String get unlock_sheet_title => 'Désormais disponible';
+
+  @override
+  String get unlock_sheet_hint =>
+      'Repérez ce badge pour essayer les nouvelles fonctionnalités';
+
+  @override
   String get premium_detail_note =>
       'Après l\'essai gratuit de 3 jours, l\'abonnement sera renouvelé automatiquement.\nAnnulable à tout moment.';
 
@@ -1783,6 +1874,10 @@ class L10nFr extends L10n {
 
   @override
   String get apple_signin_warning_continue => 'Continuer avec Apple';
+
+  @override
+  String get login_page_android_migration_note =>
+      'Si vous prévoyez de passer de l\'iPhone à Android, connectez-vous avec Google. Les comptes Apple ne peuvent pas se connecter sur Android : votre sauvegarde ne pourrait pas y être restaurée.';
 
   @override
   String get settings_page_manage_subscription => 'Gérer l\'abonnement';

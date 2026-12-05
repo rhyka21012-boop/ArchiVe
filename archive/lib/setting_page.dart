@@ -28,11 +28,13 @@ import 'package:in_app_review/in_app_review.dart';
 //import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'ad_badge_provider.dart';
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
 import 'chara.dart';
 import 'download_queue_provider.dart';
 import 'rating_label_provider.dart';
 import 'display_names_page.dart';
 import 'tutorial_page.dart';
+import 'feedback_page.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({Key? key}) : super(key: key);
@@ -89,6 +91,11 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
     });
   }
 
+  /// バックアップ・復元を使ったら、解放された機能の NEW を消す
+  void _markCloudBackupSeen() {
+    ref.read(unlockBadgesProvider.notifier).markSeen(UnlockFeature.cloudBackup);
+  }
+
   Future<void> _confirmBackup() async {
     // Pro 未加入なら「プラン紹介 → 購入画面」の 2 段導線
     if (!_isPro) {
@@ -103,6 +110,7 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
       if (!bought) return;
     }
     if (!mounted) return;
+    _markCloudBackupSeen();
     final ok = await _showConfirmDialog(
       title: 'クラウドにバックアップ',
       content: '現在のクラウドのデータは上書きされます。続行しますか？',
@@ -132,6 +140,7 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
       if (!bought) return;
     }
     if (!mounted) return;
+    _markCloudBackupSeen();
     final ok = await _showConfirmDialog(
       title: 'バックアップから復元',
       content: '作品・リスト・ランキング・評価名/タグ名・保存枠が'
@@ -446,6 +455,10 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final watchedAdsToday = ref.watch(adBadgeProvider);
+    final unlockNew = ref.watch(unlockBadgesProvider);
+    final goldThemeNew =
+        _isPremium && unlockNew.contains(UnlockFeature.goldTheme);
+    final tealThemeNew = _isPro && unlockNew.contains(UnlockFeature.tealTheme);
     // Premium/Pro 加入者には赤バッジ非表示
     final showAdBadge =
         watchedAdsToday < kDailyAdWatchLimit && !_isPremium && !_isPro;
@@ -788,13 +801,36 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
                   },
                 ),
                 ListTile(
-                  title: Text(
-                    L10n.of(context)!.settings_page_theme_color,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  title: Row(
+                    children: [
+                      Text(
+                        L10n.of(context)!.settings_page_theme_color,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      // 購入で解放されたゴールドテーマを、初回だけ金色の点で知らせる
+                      if (tealThemeNew || goldThemeNew) ...[
+                        const SizedBox(width: 6),
+                        UnlockDot(
+                          tier: tealThemeNew
+                              ? UnlockTier.pro
+                              : UnlockTier.premium,
+                        ),
+                      ],
+                    ],
                   ),
                   trailing: DropdownButton<ThemeColorType>(
                     value: selectedColor,
                     underline: const SizedBox.shrink(),
+                    // 一覧を開けばゴールドが選べることは伝わるので、そこで NEW を消す
+                    onTap: () {
+                      final notifier = ref.read(unlockBadgesProvider.notifier);
+                      if (goldThemeNew) {
+                        notifier.markSeen(UnlockFeature.goldTheme);
+                      }
+                      if (tealThemeNew) {
+                        notifier.markSeen(UnlockFeature.tealTheme);
+                      }
+                    },
                     items: ThemeColorType.values.map((type) {
                       final isProOnly = isProOnlyThemeColor(type);
                       final isPremiumOnly = isPremiumOnlyThemeColor(type);
@@ -832,6 +868,12 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
                                 size: 12,
                                 color: lockColor,
                               ),
+                            ] else if (isPremiumOnly && goldThemeNew) ...[
+                              const SizedBox(width: 6),
+                              const UnlockNewBadge(),
+                            ] else if (isProOnly && tealThemeNew) ...[
+                              const SizedBox(width: 6),
+                              const UnlockNewBadge(tier: UnlockTier.pro),
                             ],
                           ],
                         ),
@@ -911,6 +953,23 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
                   ),
                   trailing: const Icon(Icons.chevron_right, color: Colors.grey),
                   onTap: _requestReview,
+                ),
+                ListTile(
+                  title: Text(
+                    L10n.of(context)!.settings_page_feedback,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => FeedbackPage(
+                        plan: _isPro
+                            ? 'pro'
+                            : (_isPremium ? 'premium' : 'free'),
+                      ),
+                    ),
+                  ),
                 ),
                 ListTile(
                   title: Text(
@@ -1129,6 +1188,12 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
           if (locked) ...[
             const SizedBox(width: 6),
             const Icon(Icons.lock, size: 14, color: proColor),
+          ] else if (ref
+              .watch(unlockBadgesProvider)
+              .contains(UnlockFeature.cloudBackup)) ...[
+            // Pro 購入で解放された直後は、鍵の位置に NEW を出す
+            const SizedBox(width: 6),
+            const UnlockNewBadge(tier: UnlockTier.pro),
           ],
         ],
       ),

@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
 import 'mini_player_provider.dart';
 import 'pip_helper.dart';
 import 'premium_detail.dart';
@@ -812,6 +813,12 @@ class _GlobalPlayerLayerState extends ConsumerState<GlobalPlayerLayer>
 
   Widget _fullOverlay(
       VideoPlayerController c, MiniPlayerState state, L10n l) {
+    // 購入で解放され、まだ使っていないメニュー項目
+    final playerNewFeatures = _isPremium
+        ? ref
+            .watch(unlockBadgesProvider)
+            .intersection(kPlayerUnlockFeatures)
+        : const <UnlockFeature>{};
     return GestureDetector(
       onTap: () {
         // メニュー表示中はメニューだけ閉じる、それ以外は控えるを隠す
@@ -986,16 +993,24 @@ class _GlobalPlayerLayerState extends ConsumerState<GlobalPlayerLayer>
             Positioned(
               top: 52,
               right: 12,
-              child: _circleBtn(
-                icon: _showPlayerMenu ? Icons.expand_less : Icons.more_vert,
-                onTap: () {
-                  setState(() => _showPlayerMenu = !_showPlayerMenu);
-                  if (_showPlayerMenu) {
-                    _hideTimer?.cancel();
-                  } else {
-                    _scheduleHideFull();
-                  }
-                },
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _circleBtn(
+                    icon: _showPlayerMenu ? Icons.expand_less : Icons.more_vert,
+                    onTap: () {
+                      setState(() => _showPlayerMenu = !_showPlayerMenu);
+                      if (_showPlayerMenu) {
+                        _hideTimer?.cancel();
+                      } else {
+                        _scheduleHideFull();
+                      }
+                    },
+                  ),
+                  // 購入で解放されたメニュー項目があれば、初回だけ金色の点で知らせる
+                  if (playerNewFeatures.isNotEmpty)
+                    const Positioned(right: 0, top: 0, child: UnlockDot()),
+                ],
               ),
             ),
             // ⋮ と同じ高さの左端に「再生速度」ピル (第1階層に露出)
@@ -1017,6 +1032,7 @@ class _GlobalPlayerLayerState extends ConsumerState<GlobalPlayerLayer>
                 right: 12,
                 child: _PlayerMenu(
                   isPremium: _isPremium,
+                  newFeatures: playerNewFeatures,
                   speedLabel: l.player_speed_x(_fmtSpeed(_speed)),
                   loopEnabled: _loopEnabled,
                   audioOnly: _audioOnly,
@@ -1029,6 +1045,7 @@ class _GlobalPlayerLayerState extends ConsumerState<GlobalPlayerLayer>
                   sleepLabel: _sleepLabel,
                   sleepActive: _sleepEndsAt != null,
                   onSleep: () async {
+                    _markPlayerFeatureSeen(UnlockFeature.playerTimer);
                     setState(() => _showPlayerMenu = false);
                     await _pickSleepTimer(c);
                   },
@@ -1037,12 +1054,25 @@ class _GlobalPlayerLayerState extends ConsumerState<GlobalPlayerLayer>
                     await _pickSpeed(c);
                   },
                   onLoop: () => _toggleLoop(c),
-                  onAudioOnly: _toggleAudioOnly,
-                  onAbA: () => _handleAbLoopA(c),
-                  onAbB: () => _handleAbLoopB(c),
+                  onAudioOnly: () {
+                    _markPlayerFeatureSeen(UnlockFeature.playerAudioOnly);
+                    _toggleAudioOnly();
+                  },
+                  onAbA: () {
+                    _markPlayerFeatureSeen(UnlockFeature.playerAbLoop);
+                    _handleAbLoopA(c);
+                  },
+                  onAbB: () {
+                    _markPlayerFeatureSeen(UnlockFeature.playerAbLoop);
+                    _handleAbLoopB(c);
+                  },
                   onAbClear: _clearAbLoop,
-                  onAddBookmark: () => _addBookmark(c, state.itemUrl ?? ''),
+                  onAddBookmark: () {
+                    _markPlayerFeatureSeen(UnlockFeature.playerBookmark);
+                    _addBookmark(c, state.itemUrl ?? '');
+                  },
                   onShowBookmarks: () async {
+                    _markPlayerFeatureSeen(UnlockFeature.playerBookmark);
                     setState(() => _showPlayerMenu = false);
                     await _showBookmarksSheet(c, state.itemUrl ?? '');
                   },
@@ -1052,6 +1082,12 @@ class _GlobalPlayerLayerState extends ConsumerState<GlobalPlayerLayer>
         ),
       ),
     );
+  }
+
+  /// 解放済みの機能を使ったら NEW を消す。未加入で鍵の付いた状態の操作は数えない
+  void _markPlayerFeatureSeen(UnlockFeature f) {
+    if (!_isPremium) return;
+    ref.read(unlockBadgesProvider.notifier).markSeen(f);
   }
 
   Widget _seekBtn(IconData icon, double size, VoidCallback onTap) {
@@ -1970,6 +2006,9 @@ class _AbLoopControl extends StatelessWidget {
 /// - タイル形式: アイコン + ラベル + 補助情報
 class _PlayerMenu extends StatelessWidget {
   final bool isPremium;
+
+  /// 購入で解放され、まだ使っていない項目 (NEW を付ける)
+  final Set<UnlockFeature> newFeatures;
   final String speedLabel;
   final bool loopEnabled;
   final bool audioOnly;
@@ -1993,6 +2032,7 @@ class _PlayerMenu extends StatelessWidget {
 
   const _PlayerMenu({
     required this.isPremium,
+    required this.newFeatures,
     required this.speedLabel,
     required this.loopEnabled,
     required this.audioOnly,
@@ -2093,6 +2133,7 @@ class _PlayerMenu extends StatelessWidget {
               trailing: sleepLabel,
               trailingActive: sleepActive,
               locked: !isPremium,
+              isNew: newFeatures.contains(UnlockFeature.playerTimer),
               onTap: onSleep,
             ),
             _MenuTile(
@@ -2101,6 +2142,7 @@ class _PlayerMenu extends StatelessWidget {
               trailing: audioOnly ? 'ON' : 'OFF',
               trailingActive: audioOnly,
               locked: !isPremium,
+              isNew: newFeatures.contains(UnlockFeature.playerAudioOnly),
               onTap: onAudioOnly,
             ),
             // A-B ループ (Premium+)
@@ -2110,6 +2152,7 @@ class _PlayerMenu extends StatelessWidget {
               trailing: abA != null ? formatDuration(abA!) : '未設定',
               trailingActive: abA != null,
               locked: !isPremium,
+              isNew: newFeatures.contains(UnlockFeature.playerAbLoop),
               onTap: onAbA,
             ),
             _MenuTile(
@@ -2118,6 +2161,7 @@ class _PlayerMenu extends StatelessWidget {
               trailing: abB != null ? formatDuration(abB!) : '未設定',
               trailingActive: abB != null,
               locked: !isPremium,
+              isNew: newFeatures.contains(UnlockFeature.playerAbLoop),
               onTap: onAbB,
             ),
             if (abA != null || abB != null)
@@ -2130,12 +2174,14 @@ class _PlayerMenu extends StatelessWidget {
               icon: Icons.bookmark_add_outlined,
               label: 'ブックマーク追加',
               locked: !isPremium,
+              isNew: newFeatures.contains(UnlockFeature.playerBookmark),
               onTap: onAddBookmark,
             ),
             _MenuTile(
               icon: Icons.bookmarks_outlined,
               label: bookmarksLabel,
               locked: !isPremium,
+              isNew: newFeatures.contains(UnlockFeature.playerBookmark),
               onTap: onShowBookmarks,
             ),
           ],
@@ -2148,6 +2194,9 @@ class _PlayerMenu extends StatelessWidget {
 class _MenuTile extends StatelessWidget {
   /// Premium+ 機能で無料ユーザー時に金色 + 鍵アイコンで表示するかどうか
   final bool locked;
+
+  /// 購入で解放され、まだ使っていない (鍵の位置に NEW を出す)
+  final bool isNew;
   final IconData icon;
   final String label;
   final String? trailing;
@@ -2160,6 +2209,7 @@ class _MenuTile extends StatelessWidget {
     this.trailing,
     this.trailingActive = false,
     this.locked = false,
+    this.isNew = false,
     required this.onTap,
   });
 
@@ -2195,6 +2245,9 @@ class _MenuTile extends StatelessWidget {
                   if (locked) ...[
                     const SizedBox(width: 4),
                     Icon(Icons.lock, color: labelColor, size: 12),
+                  ] else if (isNew) ...[
+                    const SizedBox(width: 6),
+                    const UnlockNewBadge(),
                   ],
                 ],
               ),

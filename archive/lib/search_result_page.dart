@@ -69,6 +69,12 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
 
   _BrowserTab get _activeTab => _tabs[_activeTabIndex];
 
+  // 透明な膜などによる外部サイトへの勝手な移動 (新規タブ・リダイレクト) を防ぐか。
+  // 正規のボタンが window.open で外部へ飛ぶサイトもあるため、既定はオフ。
+  static const _kPrefBlockHijack = 'browser_block_hijack';
+  bool _blockHijack = false;
+  int _lastHijackSnackMs = 0;
+
   // 既存コード互換のためのゲッタ/セッタ (アクティブタブに委譲)
   WebViewController get _controller => _activeTab.controller;
   bool get _canGoBack => _activeTab.canGoBack;
@@ -174,6 +180,7 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_loadBlockHijackPref());
     _loadInterstitialAd();
     _checkSubscriptionStatus();
     _loadAd();
@@ -297,6 +304,20 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
           _addNewTab(url: url);
         },
       )
+      // 外部遷移ブロック用。ページ側から以下を受け取る:
+      //   link:<url>    利用者が本物のリンクをタップした (直後の遷移は許可)
+      //   blocked:<url> ページ内でポップアップ等をブロックした
+      ..addJavaScriptChannel(
+        'FlutterGuard',
+        onMessageReceived: (msg) {
+          final m = msg.message;
+          if (m.startsWith('link:')) {
+            tab.userNavAtMs = DateTime.now().millisecondsSinceEpoch;
+          } else if (m.startsWith('blocked:')) {
+            _onHijackBlocked(m.substring('blocked:'.length));
+          }
+        },
+      )
       ..setNavigationDelegate(
         NavigationDelegate(
           onProgress: (progress) {
@@ -307,6 +328,12 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
             if (uri == null) return NavigationDecision.prevent;
             // http/https は WebView 内で遷移
             if (uri.scheme == 'http' || uri.scheme == 'https') {
+              if (_blockHijack &&
+                  request.isMainFrame &&
+                  _isHijackNavigation(tab, uri)) {
+                _onHijackBlocked(request.url);
+                return NavigationDecision.prevent;
+              }
               return NavigationDecision.navigate;
             }
             // それ以外のスキーム (tel:/mailto:/intent:/カスタム 等) は
@@ -321,7 +348,7 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
           onPageFinished: (url) async {
             // 新規タブは _addNewTab 内で即 active になるので、
             // 既存の _controller ベースの inject 関数がそのまま使える
-            await _injectAdBlocker();
+            await _injectAdBlocker(tab.controller);
             await _injectScrollDetector();
             final title = await _getPageTitle();
             if (tab.history.isEmpty || tab.history.last.url != url) {
@@ -440,7 +467,7 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
       _activeTab.isHome = false;
       _urlBarController.text = resolved;
     });
-    _controller.loadRequest(Uri.parse(resolved));
+    _loadByUser(Uri.parse(resolved));
   }
 
   /// ホームボタン: 現在のタブをホーム画面に戻す
@@ -791,7 +818,7 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
     final url = items[index]['url']?.toString() ?? '';
     if (url.isEmpty) return;
     setState(() => _playlistIndex = index);
-    await _controller.loadRequest(Uri.parse(url));
+    await _loadByUser(Uri.parse(url));
     await _incrementViewCount(url);
   }
 
@@ -1035,6 +1062,104 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
     }
   }
 
+  // =========================
+  // 外部サイトへの勝手な移動のブロック
+  // =========================
+
+  /// 利用者の操作でアクティブタブを読み込む。
+  /// iOS は Flutter からの読み込みも onNavigationRequest を通るため、
+  /// 外部遷移ブロックに引っかからないよう操作時刻を記録してから読み込む。
+  Future<void> _loadByUser(Uri uri) {
+    _activeTab.userNavAtMs = DateTime.now().millisecondsSinceEpoch;
+    return _controller.loadRequest(uri);
+  }
+
+  Future<void> _loadBlockHijackPref() async {
+    final prefs = await SharedPreferences.getInstance();
+    final on = prefs.getBool(_kPrefBlockHijack) ?? false;
+    if (!mounted || on == _blockHijack) return;
+    setState(() => _blockHijack = on);
+    _applyBlockHijackToTabs();
+  }
+
+  Future<void> _setBlockHijack(bool on) async {
+    setState(() => _blockHijack = on);
+    _applyBlockHijackToTabs();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kPrefBlockHijack, on);
+  }
+
+  /// 読み込み済みのページにも切り替えをすぐ反映する
+  void _applyBlockHijackToTabs() {
+    for (final t in _tabs) {
+      if (t.isHome) continue;
+      unawaited(t.controller
+          .runJavaScript('window.__archive_guard_on = $_blockHijack;')
+          .catchError((_) {}));
+    }
+  }
+
+  /// サイトの単位 (登録ドメイン相当)。
+  /// m.example.com と www.example.com のような同一サイト内の移動は止めない。
+  /// 厳密な公開サフィックス判定ではなく、co.jp 等の 2 段 TLD だけ考慮する。
+  static String _siteOf(String host) {
+    final parts = host.toLowerCase().split('.');
+    if (parts.length <= 2) return parts.join('.');
+    final tld = parts[parts.length - 1];
+    final sld = parts[parts.length - 2];
+    const secondLevels = {
+      'co', 'com', 'ne', 'or', 'ac', 'go', 'net', 'org', 'gov', 'edu'
+    };
+    if (tld.length == 2 && secondLevels.contains(sld) && parts.length >= 3) {
+      return parts.sublist(parts.length - 3).join('.');
+    }
+    return parts.sublist(parts.length - 2).join('.');
+  }
+
+  /// 利用者の操作によらない、別サイトへのページ全体の移動か。
+  bool _isHijackNavigation(_BrowserTab tab, Uri target) {
+    final current = Uri.tryParse(tab.currentUrl ?? '');
+    // まだ何も表示していないタブ (最初の読み込み) は止めない
+    if (current == null || current.host.isEmpty) return false;
+    final targetSite = _siteOf(target.host);
+    if (_siteOf(current.host) == targetSite) return false;
+    // リンクのタップや URL 入力の直後は、リダイレクトを挟んでも許可する
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - tab.userNavAtMs < 3000) return false;
+    // 戻る・進むなど、一度表示したサイトへの移動は止めない
+    if (tab.history.any(
+        (h) => _siteOf(Uri.tryParse(h.url)?.host ?? '') == targetSite)) {
+      return false;
+    }
+    return true;
+  }
+
+  /// ブロックしたことを知らせる。誤判定でも開けるよう「開く」を付ける。
+  /// 膜は連続して発火しがちなので、通知は 2 秒に 1 回までにする。
+  void _onHijackBlocked(String url) {
+    if (!mounted) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - _lastHijackSnackMs < 2000) return;
+    _lastHijackSnackMs = now;
+    final l = L10n.of(context)!;
+    final canOpen = url.startsWith('http');
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l.browser_hijack_blocked),
+        duration: const Duration(seconds: 2),
+        // 「開く」ボタンがあると既定では自動で消えない (persist) ため明示的に切る
+        persist: false,
+        action: canOpen
+            ? SnackBarAction(
+                label: l.browser_hijack_open,
+                onPressed: () => _addNewTab(url: url),
+              )
+            : null,
+      ),
+    );
+  }
+
   /// ブラウザメニュー (お気に入り / 共有 等) のボトムシート
   Future<void> _showBrowserMenu(bool isFav) async {
     final l = L10n.of(context)!;
@@ -1088,6 +1213,22 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
                 Navigator.pop(bctx);
                 await _openInExternalBrowser();
               },
+            ),
+            // シートは閉じずにその場で切り替えられるようにする
+            StatefulBuilder(
+              builder: (sctx, setSheetState) => SwitchListTile(
+                secondary: const Icon(Icons.block),
+                title: Text(l.browser_block_hijack),
+                subtitle: Text(
+                  l.browser_block_hijack_desc,
+                  style: const TextStyle(fontSize: 12),
+                ),
+                value: _blockHijack,
+                onChanged: (v) {
+                  setSheetState(() {});
+                  unawaited(_setBlockHijack(v));
+                },
+              ),
             ),
             const SizedBox(height: 6),
           ],
@@ -1247,7 +1388,7 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
       if (_activeTab.isHome) {
         setState(() => _activeTab.isHome = false);
       }
-      await _controller.loadRequest(uri);
+      await _loadByUser(uri);
     }
   }
 
@@ -1413,11 +1554,52 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
   /// 現在は広告ブロックは一切行わず、以下のみを実装している:
   ///   - window.open() を Flutter 側にリレーし、新規タブで開く
   ///   - target="_blank" のリンククリックも同様に新規タブで開く
-  Future<void> _injectAdBlocker() async {
-    const js = r'''
+  ///   - 外部遷移ブロックがオンのとき (window.__archive_guard_on):
+  ///       別サイトへの window.open を止める
+  ///       動画の上に被せた透明なリンク (膜) のタップを止め、以後は素通りさせる
+  ///       本物のリンクのタップを Flutter に知らせる (直後の遷移を許可するため)
+  Future<void> _injectAdBlocker([WebViewController? controller]) async {
+    final js = 'window.__archive_guard_on = $_blockHijack;\n' r"""
 (function() {
   if (window.__archive_popup_handler) return;
   window.__archive_popup_handler = true;
+
+  function siteOf(host) {
+    var p = (host || '').toLowerCase().split('.');
+    if (p.length <= 2) return p.join('.');
+    var tld = p[p.length - 1], sld = p[p.length - 2];
+    if (tld.length === 2 &&
+        /^(co|com|ne|or|ac|go|net|org|gov|edu)$/.test(sld)) {
+      return p.slice(-3).join('.');
+    }
+    return p.slice(-2).join('.');
+  }
+  function isOtherSite(abs) {
+    try {
+      return siteOf(new URL(abs).hostname) !== siteOf(location.hostname);
+    } catch (e) { return false; }
+  }
+  function guard(msg) {
+    try { FlutterGuard.postMessage(msg); } catch (e) {}
+  }
+
+  // 透明な膜か: 画面の 1/4 以上を覆い、見える中身 (文字・画像) が無いもの
+  function isOverlay(el) {
+    try {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var r = el.getBoundingClientRect();
+      var w = Math.min(r.right, vw) - Math.max(r.left, 0);
+      var h = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (w <= 0 || h <= 0 || w * h < vw * vh * 0.25) return false;
+      var cs = getComputedStyle(el);
+      if (parseFloat(cs.opacity) < 0.1) return true;
+      if ((el.innerText || '').trim().length > 0) return false;
+      if (el.querySelector('img,video,canvas,iframe,svg,picture')) return false;
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return false;
+      var bg = cs.backgroundColor;
+      return bg === 'transparent' || /^rgba\(.*,\s*0(\.0+)?\)$/.test(bg);
+    } catch (e) { return false; }
+  }
 
   // window.open を新規タブに転送 (ポップアップブロック解除)
   try {
@@ -1425,36 +1607,49 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
       try {
         var abs = url ? new URL(url, document.baseURI).href : '';
         if (abs && /^https?:/i.test(abs)) {
-          FlutterPopup.postMessage(abs);
+          if (window.__archive_guard_on && isOtherSite(abs)) {
+            guard('blocked:' + abs);
+          } else {
+            FlutterPopup.postMessage(abs);
+          }
         }
       } catch (e) {}
       return null;
     };
   } catch (e) {}
 
-  // target="_blank" のリンククリックも新規タブへ
+  // リンクのクリック: 膜の判定と、target="_blank" の新規タブ化
   try {
     document.addEventListener('click', function(ev) {
       var a = ev.target;
       while (a && a.tagName !== 'A') a = a.parentNode;
       if (!a || !a.href) return;
+      var abs;
+      try { abs = new URL(a.href, document.baseURI).href; } catch (e) { return; }
+      if (!/^https?:/i.test(abs)) return;
+      if (window.__archive_guard_on) {
+        if (isOverlay(a) && isOtherSite(abs)) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          // 膜が残ると次のタップも奪われるので、以後はタップを素通りさせる
+          a.style.pointerEvents = 'none';
+          guard('blocked:' + abs);
+          return;
+        }
+        guard('link:' + abs);
+      }
       var t = (a.target || '').toLowerCase();
       if (t === '_blank' || t === 'blank') {
-        try {
-          var abs = new URL(a.href, document.baseURI).href;
-          if (/^https?:/i.test(abs)) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            FlutterPopup.postMessage(abs);
-          }
-        } catch (e) {}
+        ev.preventDefault();
+        ev.stopPropagation();
+        FlutterPopup.postMessage(abs);
       }
     }, true);
   } catch (e) {}
 })();
-''';
+""";
     try {
-      await _controller.runJavaScript(js);
+      await (controller ?? _controller).runJavaScript(js);
     } catch (e) {
       // ページによっては JS 実行失敗するが致命的ではない
     }
@@ -2690,7 +2885,7 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
                       ),
                       onTap: () async {
                         Navigator.pop(context);
-                        await _controller.loadRequest(Uri.parse(item.url));
+                        await _loadByUser(Uri.parse(item.url));
 
                         // sublist は新規リストを返すため、タブの mutable list を書き換え
                         final trimmed =
@@ -2832,6 +3027,10 @@ class _BrowserTab {
   /// [videoDetect] がどの URL に対する判定かを保持する。
   /// 非同期判定の結果が返った時点で別ページへ遷移していたら破棄するために使う。
   String? videoDetectFor;
+
+  /// 利用者自身の操作 (リンクのタップ・URL 入力など) で遷移を始めた時刻。
+  /// この直後の別サイトへの遷移は、外部遷移ブロックの対象外にする。
+  int userNavAtMs = 0;
 
   _BrowserTab(this.controller, {this.isHome = false});
 }

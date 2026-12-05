@@ -3,6 +3,7 @@ import {defineSecret} from "firebase-functions/params";
 import {setGlobalOptions} from "firebase-functions/v2";
 import {GoogleGenAI, HarmCategory, HarmBlockThreshold} from "@google/genai";
 import * as admin from "firebase-admin";
+import * as crypto from "crypto";
 
 // 東京リージョンに固定
 setGlobalOptions({region: "asia-northeast1"});
@@ -769,5 +770,152 @@ export const getActivityStats = onCall<{}>(
       topSavers,
       generatedAt: new Date().toISOString(),
     };
+  },
+);
+
+// ─────────────────────────────────────────────────────────────
+// ご意見・ご要望
+// ─────────────────────────────────────────────────────────────
+
+// 通知先の Discord チャンネルの Webhook URL
+// (チャンネル設定 → 連携サービス → ウェブフック で作成)。
+const feedbackWebhook = defineSecret("FEEDBACK_WEBHOOK_URL");
+
+const feedbackCategories = ["bug", "request", "other"] as const;
+type FeedbackCategory = typeof feedbackCategories[number];
+
+interface SubmitFeedbackRequest {
+  category?: string;
+  message?: string;
+  contact?: string;
+  appVersion?: string;
+  platform?: string;
+  osVersion?: string;
+  locale?: string;
+  plan?: string;
+}
+
+/** 1 時間あたりの送信上限 (連打・いたずら対策) */
+const feedbackLimitPerHour = 5;
+
+/** [max] 文字に収まるよう末尾を省略する */
+function truncate(s: string, max: number): string {
+  return s.length <= max ? s : s.slice(0, max - 1) + "…";
+}
+
+/** Discord の 1 メッセージの上限文字数 */
+const discordContentLimit = 2000;
+
+/** 利用者の入力が Discord の書式 (太字・リンク・引用など) として解釈されないようにする */
+function escapeDiscord(s: string): string {
+  return s.replace(/([\\*_~`|>#\[\]()-])/g, "\\$1");
+}
+
+/**
+ * アプリの「ご意見・ご要望」から送られた内容を保存し、Discord に通知する。
+ *
+ * サインインしていない利用者からも受け付けるため認証は必須にしない。
+ * 代わりに uid (無ければ IP のハッシュ) ごとに 1 時間あたりの件数を制限する。
+ * 通知に失敗しても Firestore には残るので、送信自体は成功として返す。
+ */
+export const submitFeedback = onCall<SubmitFeedbackRequest>(
+  {
+    secrets: [feedbackWebhook],
+    maxInstances: 5,
+    timeoutSeconds: 20,
+  },
+  async (request) => {
+    const data = request.data ?? {};
+    const message = (data.message ?? "").trim();
+    if (message.length === 0) {
+      throw new HttpsError("invalid-argument", "message is required");
+    }
+    if (message.length > 2000) {
+      throw new HttpsError("invalid-argument", "message is too long");
+    }
+    const category: FeedbackCategory =
+      feedbackCategories.includes(data.category as FeedbackCategory) ?
+        (data.category as FeedbackCategory) :
+        "other";
+    const clip = (v: unknown, max: number) =>
+      typeof v === "string" ? v.trim().slice(0, max) : "";
+    const contact = clip(data.contact, 200);
+    const meta = {
+      appVersion: clip(data.appVersion, 40),
+      platform: clip(data.platform, 20),
+      osVersion: clip(data.osVersion, 80),
+      locale: clip(data.locale, 20),
+      plan: clip(data.plan, 20),
+    };
+
+    // ── レート制限 ───────────────────────────────────────────
+    const uid = request.auth?.uid ?? "";
+    const ip = request.rawRequest.ip ?? "unknown";
+    // IP はそのまま保存しない
+    const rateKey = uid ?
+      `uid_${uid}` :
+      `ip_${crypto.createHash("sha256").update(ip).digest("hex").slice(0, 32)}`;
+    const rateRef = db.doc(`feedback_rate/${rateKey}`);
+    const nowMs = Date.now();
+    const hourMs = 60 * 60 * 1000;
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(rateRef);
+      const recent = ((snap.data()?.sentAt as number[] | undefined) ?? [])
+        .filter((t) => nowMs - t < hourMs);
+      if (recent.length >= feedbackLimitPerHour) {
+        throw new HttpsError("resource-exhausted", "Too many feedbacks");
+      }
+      tx.set(rateRef, {sentAt: [...recent, nowMs]});
+    });
+
+    // ── 保存 ────────────────────────────────────────────────
+    const docRef = await db.collection("feedback").add({
+      category,
+      message,
+      contact,
+      uid,
+      ...meta,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    // ── 通知 ────────────────────────────────────────────────
+    const webhookUrl = feedbackWebhook.value();
+    if (webhookUrl) {
+      const label = {bug: "🐞 不具合", request: "💡 要望", other: "💬 その他"}[
+        category];
+      const lines = [
+        `**${label}**`,
+        escapeDiscord(message),
+        "",
+        `> ${[
+          meta.platform && `${meta.platform} ${meta.osVersion}`.trim(),
+          meta.appVersion && `v${meta.appVersion}`,
+          meta.plan,
+          meta.locale,
+        ].filter(Boolean).join(" / ")}`,
+      ];
+      if (contact) lines.push(`> 返信先: ${escapeDiscord(contact)}`);
+      lines.push(`> id: ${docRef.id}`);
+      try {
+        const res = await fetch(webhookUrl, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            // 本文 2000 字 + 端末情報で上限を超えうるので切り詰める
+            // (全文は Firestore に残っている)
+            content: truncate(lines.join("\n"), discordContentLimit),
+            // 本文に @everyone 等が書かれていても誰にも通知を飛ばさない
+            allowed_mentions: {parse: []},
+          }),
+        });
+        if (!res.ok) {
+          console.error("feedback webhook failed", res.status, await res.text());
+        }
+      } catch (e) {
+        console.error("feedback webhook error", e);
+      }
+    }
+
+    return {ok: true};
   },
 );

@@ -4,7 +4,7 @@ description: "A new Flutter project."
 
 publish_to: 'none' 
 
-version: 2.3.1+64
+version: 2.3.2+65
 
 environment:
   sdk: ^3.7.2
@@ -77,6 +77,10 @@ flutter:
   generate: true
   config:
     enable-swift-package-manager: false
+
+  # 購入カードの動く模様 (plan_texture.dart)
+  shaders:
+    - shaders/water.frag
 
   assets:
     - assets/chara_normal.png

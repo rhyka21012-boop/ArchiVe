@@ -3,6 +3,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 
 import 'auth_service.dart';
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
 import 'chara.dart';
 import 'login_page.dart';
 import 'main.dart';
@@ -186,6 +187,8 @@ class _ProPurchasePageState extends State<ProPurchasePage> {
       await Purchases.purchasePackage(_selectedPackage!);
       final info = await Purchases.getCustomerInfo();
       if (info.entitlements.all[ProGate.entitlementId]?.isActive ?? false) {
+        // 解放された機能の NEW を記録する (Pro は Premium の機能も含む)
+        await UnlockBadgesNotifier.recordPurchase(UnlockTier.pro);
         if (!mounted) return;
         showPurchaseSuccessConfetti(context, isPro: true);
         await showDialog(
@@ -194,8 +197,8 @@ class _ProPurchasePageState extends State<ProPurchasePage> {
           builder: (_) => AlertDialog(
             backgroundColor: colorScheme.secondary,
             title: Text(L10n.of(context)!.pro_detail_purchase_complete),
-            content: CharaDialogContent(
-              chara: Chara.thanks,
+            content: UnlockedFeaturesContent(
+              tier: UnlockTier.pro,
               message: L10n.of(context)!.pro_detail_restart_message,
             ),
             actions: [

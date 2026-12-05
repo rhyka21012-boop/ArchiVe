@@ -3,6 +3,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 
 import 'main.dart';
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
 import 'chara.dart';
 import 'purchase_page.dart';
 import 'circle_app_bar_icon.dart';
@@ -129,6 +130,8 @@ class _PremiumPurchasePageState extends State<PremiumPurchasePage> {
       final customerInfo = await Purchases.getCustomerInfo();
 
       if (customerInfo.entitlements.all["Premium Plan"]?.isActive ?? false) {
+        // 解放された機能に NEW を出すため、再起動の前に記録する
+        await UnlockBadgesNotifier.recordPurchase(UnlockTier.premium);
         if (mounted) showPurchaseSuccessConfetti(context, isPro: false);
         await showDialog(
           context: context,
@@ -139,8 +142,8 @@ class _PremiumPurchasePageState extends State<PremiumPurchasePage> {
                 title: Text(
                   L10n.of(context)!.premium_detail_purchase_complete,
                 ),
-                content: CharaDialogContent(
-                  chara: Chara.thanks,
+                content: UnlockedFeaturesContent(
+                  tier: UnlockTier.premium,
                   message: L10n.of(context)!.premium_detail_restart_message,
                 ),
                 actions: [

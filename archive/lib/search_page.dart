@@ -16,6 +16,7 @@ import 'smart_thumbnail.dart';
 import 'subscription_prompt_dialog.dart';
 import 'detail_page.dart';
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
 import 'rating_label_provider.dart';
 import 'favorite_site_provider.dart';
 import 'search_tab_index_provider.dart';
@@ -450,6 +451,10 @@ class SearchPageState extends ConsumerState<SearchPage> {
       if (!bought) return;
       if (!mounted) return;
       setState(() => _isPremium = true);
+    }
+    // 複数カテゴリで検索できたら、解放された機能の NEW を消す
+    if (selectedCategoryCount >= 2 && _isPremiumOrPro) {
+      ref.read(unlockBadgesProvider.notifier).markSeen(UnlockFeature.multiTag);
     }
 
     final favorites = ref.read(favoriteSitesProvider);
@@ -949,9 +954,22 @@ class SearchPageState extends ConsumerState<SearchPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          L10n.of(context)!.search_page_select_category,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        Row(
+          children: [
+            Text(
+              L10n.of(context)!.search_page_select_category,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            // 購入で解放された「複数カテゴリでの検索」を初回だけ知らせる
+            if (_isPremiumOrPro &&
+                ref
+                    .watch(unlockBadgesProvider)
+                    .contains(UnlockFeature.multiTag)) ...[
+              const SizedBox(width: 8),
+              const UnlockNewBadge(),
+            ],
+          ],
         ),
         const SizedBox(height: 8),
         ..._buildCategoryTiles(),
@@ -1429,13 +1447,29 @@ class SearchPageState extends ConsumerState<SearchPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+Row(
+                      children: [
+                        Flexible(
+                          child: Text(
                       l.search_page_ai_recommend_title,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
+                    ),
+                        ),
+                        // 購入で解放された直後だけ NEW を出す
+                        if (ref
+                            .watch(unlockBadgesProvider)
+                            .contains(UnlockFeature.aiRecommend)) ...[
+                          const SizedBox(width: 6),
+                          const UnlockNewBadge(
+                            tier: UnlockTier.pro,
+                            onColored: true,
+                          ),
+                        ],
+                      ],
                     ),
                     Text(
                       l.search_page_ai_recommend_subtitle,
@@ -1618,6 +1652,9 @@ class SearchPageState extends ConsumerState<SearchPage> {
       if (!mounted) return;
       setState(() => _isPro = true);
     }
+    ref
+        .read(unlockBadgesProvider.notifier)
+        .markSeen(UnlockFeature.aiRecommend);
 
     final l = L10n.of(context)!;
 

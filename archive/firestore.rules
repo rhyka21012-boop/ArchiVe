@@ -28,5 +28,14 @@ service cloud.firestore {
     match /ai_usage/{userId} {
       allow read, write: if false;
     }
+
+    // ご意見・ご要望と、その送信回数の制限：Cloud Function `submitFeedback`
+    // からのみ書き込む。内容には返信先などが含まれるためクライアントには見せない
+    match /feedback/{docId} {
+      allow read, write: if false;
+    }
+    match /feedback_rate/{key} {
+      allow read, write: if false;
+    }
   }
 }

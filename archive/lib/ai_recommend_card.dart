@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ai_service.dart';
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
 import 'subscription_prompt_dialog.dart';
 
 /// AI おすすめキーワード カード。
@@ -116,6 +117,9 @@ class _AiRecommendCardState extends ConsumerState<AiRecommendCard> {
       if (!mounted) return;
       setState(() => _isPro = true);
     }
+    ref
+        .read(unlockBadgesProvider.notifier)
+        .markSeen(UnlockFeature.aiRecommend);
 
     final l = L10n.of(context)!;
     // ライブラリ読み直し (直近保存を確実に反映)
@@ -303,13 +307,29 @@ class _AiRecommendCardState extends ConsumerState<AiRecommendCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+Row(
+                      children: [
+                        Flexible(
+                          child: Text(
                       l.search_page_ai_recommend_title,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
+                    ),
+                        ),
+                        // 購入で解放された直後だけ NEW を出す
+                        if (ref
+                            .watch(unlockBadgesProvider)
+                            .contains(UnlockFeature.aiRecommend)) ...[
+                          const SizedBox(width: 6),
+                          const UnlockNewBadge(
+                            tier: UnlockTier.pro,
+                            onColored: true,
+                          ),
+                        ],
+                      ],
                     ),
                     Text(
                       l.search_page_ai_recommend_subtitle,

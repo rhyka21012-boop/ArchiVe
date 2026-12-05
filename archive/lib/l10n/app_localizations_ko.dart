@@ -123,6 +123,62 @@ class L10nKo extends L10n {
   String get browser_open_in_external => '외부 브라우저에서 열기';
 
   @override
+  String get settings_page_feedback => '의견·요청';
+
+  @override
+  String get feedback_page_description =>
+      '버그 신고나 원하는 기능 등을 편하게 보내 주세요. 앱 개선에 활용하겠습니다.';
+
+  @override
+  String get feedback_category_bug => '버그';
+
+  @override
+  String get feedback_category_request => '요청';
+
+  @override
+  String get feedback_category_other => '기타';
+
+  @override
+  String get feedback_message_hint => '내용을 입력해 주세요';
+
+  @override
+  String get feedback_message_label => '내용';
+
+  @override
+  String get feedback_contact_label => '답변받을 이메일 (선택)';
+
+  @override
+  String get feedback_contact_note => '답변이 필요한 경우에만 입력해 주세요';
+
+  @override
+  String get feedback_info_note => '앱 버전, 기기 OS, 이용 중인 플랜도 함께 전송됩니다.';
+
+  @override
+  String get feedback_send => '보내기';
+
+  @override
+  String get feedback_sent => '의견 감사합니다! 보내 주신 내용은 개발자가 모두 확인합니다.';
+
+  @override
+  String get feedback_failed => '전송하지 못했습니다. 네트워크 상태를 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get feedback_too_many => '짧은 시간에 여러 번 전송했습니다. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get browser_block_hijack => '원치 않는 리디렉션 차단';
+
+  @override
+  String get browser_block_hijack_desc =>
+      '투명한 광고 등을 탭했을 때 새 탭이 열리거나 다른 사이트로 이동하는 것을 막습니다';
+
+  @override
+  String get browser_hijack_blocked => '외부 사이트로의 이동을 차단했습니다';
+
+  @override
+  String get browser_hijack_open => '열기';
+
+  @override
   String get remove_ads_promo_message => '광고를 제거하시겠어요?';
 
   @override
@@ -130,6 +186,21 @@ class L10nKo extends L10n {
 
   @override
   String get remove_ads_promo_feature => '모든 광고 숨기기';
+
+  @override
+  String remove_ads_promo_daily(String daily) {
+    return '하루 약 $daily로 광고 제로';
+  }
+
+  @override
+  String remove_ads_promo_plus(String price) {
+    return '월 $price로 광고 없음 + 저장 무제한';
+  }
+
+  @override
+  String remove_ads_promo_simple(String price) {
+    return '월 $price로 모든 광고 숨기기';
+  }
 
   @override
   String get browser_open_in_external_failed => '외부 브라우저에서 열 수 없습니다';
@@ -1198,6 +1269,19 @@ class L10nKo extends L10n {
       '저장이나 시청 중에 표시되는 모든 광고를 숨겨 집중할 수 있는 UX 제공';
 
   @override
+  String get premium_detail_premium_item07 => '고급 동영상 플레이어';
+
+  @override
+  String get premium_detail_premium_item07_desc =>
+      'A-B 반복, 북마크, 음성만 재생, 슬립 타이머로 원하는 장면을 편하게';
+
+  @override
+  String get unlock_sheet_title => '사용할 수 있게 된 기능';
+
+  @override
+  String get unlock_sheet_hint => '이 표시가 있는 곳에서 바로 사용해 보세요';
+
+  @override
   String get premium_detail_note => '3일 무료 체험 후 자동으로 결제됩니다.\n언제든 취소할 수 있습니다.';
 
   @override
@@ -1708,6 +1792,10 @@ class L10nKo extends L10n {
 
   @override
   String get apple_signin_warning_continue => 'Apple로 계속';
+
+  @override
+  String get login_page_android_migration_note =>
+      'iPhone에서 Android로 기기를 변경할 예정이라면 Google로 로그인해 주세요. Apple 계정은 Android에서 로그인할 수 없어 백업을 복원할 수 없습니다.';
 
   @override
   String get settings_page_manage_subscription => '구독 관리';

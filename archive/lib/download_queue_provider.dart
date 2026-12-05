@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'offline_video_path.dart';
 import 'video_url_resolver.dart';
+import 'notification_settings_service.dart';
 
 /// background_downloader 上でこのアプリのタスクを識別するグループ名。
 ///
@@ -109,29 +110,17 @@ class DownloadQueueNotifier extends StateNotifier<List<DownloadTask>> {
   static const _group = kOfflineDownloadGroup;
 
   bool _callbacksRegistered = false;
-  bool _notificationPermissionHandled = false;
-
-  /// 通知権限を一度だけ確保する。
+  /// 通知権限を確保する。
   ///
   /// Android 13 以降は権限が無いと進捗通知を出せず、通知が無いと
   /// priority 0 の UIDT が有効にならないため 9 分で打ち切られてしまう。
   /// 起動直後ではなくダウンロード開始時に要求することで、
   /// ユーザーにとって文脈のあるタイミングでダイアログが出る。
+  /// 復元後の再ダウンロードのように開始前の案内を通らない経路もあるため、
+  /// 投入時にも確認する (OS ダイアログは起動ごとに 1 回までに抑えられる)。
   /// 拒否された場合もダウンロード自体は継続する (通知が出ないだけ)。
   Future<void> _ensureNotificationPermission() async {
-    if (_notificationPermissionHandled) return;
-    _notificationPermissionHandled = true;
-    try {
-      final permissions = bg.FileDownloader().permissions;
-      final current = await permissions.status(bg.PermissionType.notifications);
-      // 未決定のときだけ要求する。
-      // 既に拒否されている場合は OS が再表示しないため要求しない。
-      if (current == bg.PermissionStatus.undetermined) {
-        await permissions.request(bg.PermissionType.notifications);
-      }
-    } catch (_) {
-      // 権限まわりで失敗してもダウンロードは止めない
-    }
+    await NotificationSettingsService.requestIfNotGranted();
   }
 
   void _registerCallbacks() {

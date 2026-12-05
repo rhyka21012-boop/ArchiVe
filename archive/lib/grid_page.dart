@@ -10,6 +10,7 @@ import 'package:path/path.dart' as path;
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'l10n/app_localizations.dart';
+import 'unlock_badges.dart';
 import 'chara.dart';
 import 'tutorial_page.dart';
 import 'detail_page.dart';
@@ -271,9 +272,23 @@ class GridPageState extends ConsumerState<GridPage> {
                   : [
                       // アプリ内検索の結果画面ではリスト共有ボタンを非表示
                       if (!widget.fromSearch)
-                        CircleAppBarIcon(
-                          icon: Icons.share,
-                          onPressed: () => _openShareDialog(itemsToShow),
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            CircleAppBarIcon(
+                              icon: Icons.share,
+                              onPressed: () => _openShareDialog(itemsToShow),
+                            ),
+                            // Pro 購入で解放された公開共有を、初回だけ点で知らせる
+                            if (ref
+                                .watch(unlockBadgesProvider)
+                                .contains(UnlockFeature.publicSharing))
+                              const Positioned(
+                                right: 2,
+                                top: 2,
+                                child: UnlockDot(tier: UnlockTier.pro),
+                              ),
+                          ],
                         ),
                       // 現在のソート順を表示するチップ + 並び替えメニュー呼び出し
                       Padding(
@@ -1753,6 +1768,9 @@ class GridPageState extends ConsumerState<GridPage> {
       if (!bought) return;
       if (!mounted) return;
     }
+    ref
+        .read(unlockBadgesProvider.notifier)
+        .markSeen(UnlockFeature.publicSharing);
 
     await showDialog(
       context: context,
