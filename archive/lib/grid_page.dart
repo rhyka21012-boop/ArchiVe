@@ -11,6 +11,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'l10n/app_localizations.dart';
 import 'unlock_badges.dart';
+import 'thumbnail_queue_provider.dart';
 import 'chara.dart';
 import 'tutorial_page.dart';
 import 'detail_page.dart';
@@ -556,6 +557,32 @@ class GridPageState extends ConsumerState<GridPage> {
   }
 
   /// グリッドアイテムのカードを構築（YouTube風 or 大サムネ）
+  /// 保存直後でサムネをバックグラウンド取得中の作品か
+  bool _isThumbnailPending(Map<String, dynamic> item) {
+    final url = (item['url'] ?? '').toString().trim();
+    return url.isNotEmpty &&
+        ref.watch(thumbnailQueueProvider).any((j) => j.url == url);
+  }
+
+  Widget _thumbSpinner() {
+    return Container(
+      color: Colors.grey.withValues(alpha: 0.15),
+      alignment: Alignment.center,
+      child: const SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(strokeWidth: 2.4),
+      ),
+    );
+  }
+
+  /// サムネが無いときの表示。取得中ならぐるぐる、それ以外は通常のプレースホルダー
+  Widget _thumbPlaceholder(Map<String, dynamic> item) {
+    return _isThumbnailPending(item)
+        ? _thumbSpinner()
+        : placeholderWidget(context);
+  }
+
   Widget _buildGridItem(
     BuildContext context,
     int index,
@@ -671,7 +698,7 @@ class GridPageState extends ConsumerState<GridPage> {
                                                       placeholderWidget(
                                                           context),
                                             )
-                                          : placeholderWidget(context),
+                                          : _thumbPlaceholder(item),
                                     ),
                                   ),
                                   // 前回シークバーのみサムネ上端に重ねる
@@ -749,7 +776,7 @@ class GridPageState extends ConsumerState<GridPage> {
                                     errorWidget: (context, url, error) =>
                                         placeholderWidget(context),
                                   )
-                                : placeholderWidget(context),
+                                : _thumbPlaceholder(item),
                           ),
                           Positioned(
                             bottom: 0,
@@ -1410,12 +1437,14 @@ class GridPageState extends ConsumerState<GridPage> {
                                 size: 24, color: Colors.grey),
                           ),
                         )
-                      : Container(
-                          color: Colors.grey.shade300,
-                          alignment: Alignment.center,
-                          child: const Icon(Icons.broken_image,
-                              size: 24, color: Colors.grey),
-                        ),
+                      : _isThumbnailPending(item)
+                          ? _thumbSpinner()
+                          : Container(
+                              color: Colors.grey.shade300,
+                              alignment: Alignment.center,
+                              child: const Icon(Icons.broken_image,
+                                  size: 24, color: Colors.grey),
+                            ),
                 ),
               ),
               const SizedBox(width: 12),

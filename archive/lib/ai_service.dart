@@ -147,6 +147,13 @@ class MonthlyReport {
 }
 
 /// AI が返したタグ候補
+/// みんなのタグの 1 件 (そのタグを付けた人数付き)
+class CommunityTag {
+  final String name;
+  final int count;
+  const CommunityTag(this.name, this.count);
+}
+
 class SuggestedTags {
   final List<String> genre;
   final List<String> cast;
@@ -154,12 +161,16 @@ class SuggestedTags {
   final List<String> label;
   final List<String> maker;
 
+  /// 同じ・似た作品に他の利用者が付けたタグ (キーは cast / genre / series / label / maker)
+  final Map<String, List<CommunityTag>> community;
+
   SuggestedTags({
     required this.genre,
     required this.cast,
     required this.series,
     required this.label,
     required this.maker,
+    this.community = const {},
   });
 
   factory SuggestedTags.empty() => SuggestedTags(
@@ -176,12 +187,27 @@ class SuggestedTags {
       return v.whereType<String>().toList();
     }
 
+    final community = <String, List<CommunityTag>>{};
+    final rawCommunity = map['community'];
+    if (rawCommunity is Map) {
+      for (final e in rawCommunity.entries) {
+        final list = e.value;
+        if (list is! List) continue;
+        community[e.key.toString()] = [
+          for (final t in list)
+            if (t is Map && t['name'] is String)
+              CommunityTag(t['name'] as String, (t['count'] as num?)?.toInt() ?? 0),
+        ];
+      }
+    }
+
     return SuggestedTags(
       genre: parse(map['genre']),
       cast: parse(map['cast']),
       series: parse(map['series']),
       label: parse(map['label']),
       maker: parse(map['maker']),
+      community: community,
     );
   }
 

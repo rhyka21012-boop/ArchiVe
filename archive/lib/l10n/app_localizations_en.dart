@@ -1442,6 +1442,42 @@ class L10nEn extends L10n {
   String get share_already_saved => 'This URL is already saved';
 
   @override
+  String get community_tags_consent_title => 'Help improve \"Community Tags\"?';
+
+  @override
+  String get community_tags_consent_body =>
+      'We\'ll anonymously aggregate the URL, title and tags (cast, genre, series, label, maker) of items you save to improve tag suggestions. You\'ll also get tags that others added to the same or similar items.\n\n- Memos, ratings and list names are never sent\n- Only tags added by 3 or more people are suggested\n- You can stop anytime in Settings (your tags will be removed from the totals)';
+
+  @override
+  String get community_tags_consent_accept => 'Join';
+
+  @override
+  String get community_tags_consent_decline => 'Not now';
+
+  @override
+  String get settings_page_community_tags => 'Contribute to \"Community Tags\"';
+
+  @override
+  String get settings_page_community_tags_desc =>
+      'Share your item tags anonymously to improve tag suggestions';
+
+  @override
+  String get detail_page_ai_from_community => 'Community tags';
+
+  @override
+  String get duplicate_url_title => 'Already saved';
+
+  @override
+  String get duplicate_url_message =>
+      'An item with this URL is already saved. Overwrite it?';
+
+  @override
+  String get duplicate_url_overwrite => 'Overwrite';
+
+  @override
+  String get duplicate_url_overwritten => 'Overwritten';
+
+  @override
   String get share_dialog_title => 'Save to ArchiVe';
 
   @override
@@ -1566,11 +1602,11 @@ class L10nEn extends L10n {
       'Auto-sync your collection across devices via the cloud — survives device switches';
 
   @override
-  String get pro_detail_feature_ai_tagging => 'AI auto-tagging';
+  String get pro_detail_feature_ai_tagging => 'Tag suggestions';
 
   @override
   String get pro_detail_feature_ai_tagging_desc =>
-      'Gemini AI suggests genre, cast, series and more from the URL and title (unlimited)';
+      'AI suggests genre, cast, series and more from the URL and title, also using community tags (unlimited)';
 
   @override
   String get pro_detail_feature_ai_recommend => 'AI keyword recommendations';
@@ -1610,10 +1646,10 @@ class L10nEn extends L10n {
   String get plans_page_includes_premium => 'Includes all Premium features';
 
   @override
-  String get detail_page_ai_suggest => 'Suggest tags with AI';
+  String get detail_page_ai_suggest => 'Suggest tags';
 
   @override
-  String get detail_page_ai_suggest_dialog_title => 'AI tag suggestions';
+  String get detail_page_ai_suggest_dialog_title => 'Tag suggestions';
 
   @override
   String get detail_page_ai_suggest_dialog_hint =>
@@ -1629,20 +1665,21 @@ class L10nEn extends L10n {
   String get detail_page_ai_from_library => 'From existing tags';
 
   @override
-  String get detail_page_ai_daily_limit_title => 'Daily AI limit reached';
+  String get detail_page_ai_daily_limit_title =>
+      'Today\'s tag suggestion limit reached';
 
   @override
   String get detail_page_ai_daily_limit_body =>
-      'AI tag suggestion is available once per day on Free / Premium plans.\nUpgrade to Pro for unlimited access.';
+      'Tag suggestions are available once per day on Free / Premium plans.\nUpgrade to Pro for unlimited access.';
 
   @override
   String get detail_page_ai_upgrade_pro => 'View Pro plan';
 
   @override
-  String get detail_page_ai_loading => 'Analyzing with AI...';
+  String get detail_page_ai_loading => 'Suggesting tags...';
 
   @override
-  String get detail_page_ai_error => 'AI suggestion error';
+  String get detail_page_ai_error => 'Tag suggestion error';
 
   @override
   String get share_title => 'Share List';
@@ -1789,7 +1826,7 @@ class L10nEn extends L10n {
 
   @override
   String get purchase_feature_ai_tagging_unlimited =>
-      'use AI tag suggestions unlimited times';
+      'use tag suggestions unlimited times';
 
   @override
   String get purchase_feature_multi_tag_search =>

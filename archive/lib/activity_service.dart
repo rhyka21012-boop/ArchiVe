@@ -79,7 +79,7 @@ class ActivityService {
     }
   }
 
-  /// AI タグ提案を実行した時に呼ぶ
+  /// タグ提案を実行した時に呼ぶ
   static Future<void> incrementAiSuggestCount() async {
     final uid = await _ensureUid();
     if (uid == null) return;

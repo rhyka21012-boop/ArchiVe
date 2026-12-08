@@ -16,6 +16,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import 'l10n/app_localizations.dart';
+import 'duplicate_url.dart';
+import 'thumbnail_queue_provider.dart';
 import 'favorite_site_provider.dart';
 import 'list_reload_provider.dart';
 import 'save_limit_helper.dart';
@@ -2703,27 +2705,36 @@ class _SearchResultPageState extends ConsumerState<SearchResultPage>
 
     final savedList = prefs.getStringList('saved_metadata') ?? [];
 
-    // 重複URL防止
-    final exists = savedList.any((e) {
-      final map = jsonDecode(e) as Map<String, dynamic>;
-      return map['url'] == url;
-    });
-
+    // 保存済みの URL なら、上書きするか確認する
+    final exists = DuplicateUrl.exists(savedList, url);
     if (exists) {
       if (!mounted) return;
-      await _promptOfflineForExisting(url: url, title: title);
-      return;
-    }
-
-    if (!exists) {
+      if (!await DuplicateUrl.confirmOverwrite(context)) return;
+      await prefs.setStringList(
+        'saved_metadata',
+        DuplicateUrl.mergeInto(savedList, data),
+      );
+    } else {
       savedList.add(jsonEncode(data));
       await prefs.setStringList('saved_metadata', savedList);
+    }
+    // ページから画像が取れなかったときは、バックグラウンドで取得を続ける
+    if ((thumbnailUrl ?? '').isEmpty) {
+      ref
+          .read(thumbnailQueueProvider.notifier)
+          .enqueue(url: url, title: title);
     }
 
     if (!mounted) return;
     if (!suppressToast) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(L10n.of(context)!.search_result_page_has_saved)),
+        SnackBar(
+          content: Text(
+            exists
+                ? L10n.of(context)!.duplicate_url_overwritten
+                : L10n.of(context)!.search_result_page_has_saved,
+          ),
+        ),
       );
     }
 

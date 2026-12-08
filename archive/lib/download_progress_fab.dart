@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'download_queue_provider.dart';
 import 'l10n/app_localizations.dart';
+import 'thumbnail_queue_provider.dart';
 
 /// ダウンロードキューのボトムシートを開く共通関数 (他画面からも呼び出せる)。
 void showDownloadQueueSheet(BuildContext context) {
@@ -16,6 +17,8 @@ void showDownloadQueueSheet(BuildContext context) {
       return Consumer(
         builder: (_, wref, __) {
           final tasks = wref.watch(downloadQueueProvider);
+          // 保存後にバックグラウンドでサムネを取得中の作品も並べる
+          final thumbJobs = wref.watch(thumbnailQueueProvider);
           return SafeArea(
             child: Padding(
               padding:
@@ -49,15 +52,17 @@ void showDownloadQueueSheet(BuildContext context) {
                     ],
                   ),
                   const Divider(height: 1),
-                  if (tasks.isEmpty)
+                  if (tasks.isEmpty && thumbJobs.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: Text(L10n.of(context)!.download_empty),
                       ),
                     )
-                  else
+                  else ...[
+                    ...thumbJobs.map((j) => _ThumbnailJobRow(job: j)),
                     ...tasks.map((t) => _TaskRow(task: t)),
+                  ],
                 ],
               ),
             ),
@@ -414,5 +419,54 @@ class _TaskRow extends ConsumerWidget {
       case DownloadStatus.canceled:
         return l.download_status_canceled;
     }
+  }
+}
+
+/// サムネをバックグラウンドで取得中の作品の行
+class _ThumbnailJobRow extends ConsumerWidget {
+  final ThumbnailJob job;
+  const _ThumbnailJobRow({required this.job});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L10n.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2.2),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  job.title.isNotEmpty ? job.title : job.url,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13),
+                ),
+                Text(
+                  l.detail_page_fetching_thumbnail,
+                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          // やめても作品はサムネなしで残る
+          IconButton(
+            icon: const Icon(Icons.close, size: 20),
+            tooltip: l.cancel,
+            onPressed: () =>
+                ref.read(thumbnailQueueProvider.notifier).cancel(job.url),
+          ),
+        ],
+      ),
+    );
   }
 }

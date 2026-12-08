@@ -1465,6 +1465,43 @@ class L10nDe extends L10n {
   String get share_already_saved => 'Diese URL ist bereits gespeichert';
 
   @override
+  String get community_tags_consent_title =>
+      'Bei den „Community-Tags“ mithelfen?';
+
+  @override
+  String get community_tags_consent_body =>
+      'URL, Titel und Tags (Besetzung, Genre, Serie, Label, Hersteller) gespeicherter Einträge werden anonym ausgewertet, um Tag-Vorschläge zu verbessern. Du bekommst dafür auch Tags vorgeschlagen, die andere für gleiche oder ähnliche Einträge vergeben haben.\n\n- Notizen, Bewertungen und Listennamen werden nicht gesendet\n- Nur Tags, die mindestens 3 Personen vergeben haben, werden vorgeschlagen\n- Du kannst jederzeit in den Einstellungen aufhören (deine Tags werden dann entfernt)';
+
+  @override
+  String get community_tags_consent_accept => 'Mitmachen';
+
+  @override
+  String get community_tags_consent_decline => 'Nicht jetzt';
+
+  @override
+  String get settings_page_community_tags => 'Bei „Community-Tags“ mithelfen';
+
+  @override
+  String get settings_page_community_tags_desc =>
+      'Tags anonym teilen, um Tag-Vorschläge zu verbessern';
+
+  @override
+  String get detail_page_ai_from_community => 'Community-Tags';
+
+  @override
+  String get duplicate_url_title => 'Bereits gespeichert';
+
+  @override
+  String get duplicate_url_message =>
+      'Ein Eintrag mit dieser URL ist bereits gespeichert. Überschreiben?';
+
+  @override
+  String get duplicate_url_overwrite => 'Überschreiben';
+
+  @override
+  String get duplicate_url_overwritten => 'Überschrieben';
+
+  @override
   String get share_dialog_title => 'In ArchiVe speichern';
 
   @override
@@ -1592,11 +1629,11 @@ class L10nDe extends L10n {
       'Deine Sammlung wird über die Cloud automatisch geräteübergreifend synchronisiert — sogar bei Gerätewechsel';
 
   @override
-  String get pro_detail_feature_ai_tagging => 'KI-Auto-Tagging';
+  String get pro_detail_feature_ai_tagging => 'Tag-Vorschläge';
 
   @override
   String get pro_detail_feature_ai_tagging_desc =>
-      'Gemini AI schlägt aus URL & Titel Genre, Darsteller, Serie usw. vor (unbegrenzt)';
+      'KI schlägt aus URL & Titel Genre, Darsteller, Serie usw. vor und nutzt dabei auch Community-Tags (unbegrenzt)';
 
   @override
   String get pro_detail_feature_ai_recommend => 'KI-Stichwortempfehlungen';
@@ -1637,10 +1674,10 @@ class L10nDe extends L10n {
       'Beinhaltet alle Premium-Funktionen';
 
   @override
-  String get detail_page_ai_suggest => 'Tags mit KI vorschlagen';
+  String get detail_page_ai_suggest => 'Tags vorschlagen';
 
   @override
-  String get detail_page_ai_suggest_dialog_title => 'KI-Tag-Vorschläge';
+  String get detail_page_ai_suggest_dialog_title => 'Tag-Vorschläge';
 
   @override
   String get detail_page_ai_suggest_dialog_hint =>
@@ -1656,20 +1693,21 @@ class L10nDe extends L10n {
   String get detail_page_ai_from_library => 'Aus vorhandenen Tags';
 
   @override
-  String get detail_page_ai_daily_limit_title => 'Tageslimit für KI erreicht';
+  String get detail_page_ai_daily_limit_title =>
+      'Tageslimit für Tag-Vorschläge erreicht';
 
   @override
   String get detail_page_ai_daily_limit_body =>
-      'KI-Tag-Vorschläge sind in Free / Premium einmal pro Tag verfügbar.\nUpgrade auf Pro für unbegrenzte Nutzung.';
+      'Tag-Vorschläge sind in Free / Premium einmal pro Tag verfügbar.\nUpgrade auf Pro für unbegrenzte Nutzung.';
 
   @override
   String get detail_page_ai_upgrade_pro => 'Pro-Plan ansehen';
 
   @override
-  String get detail_page_ai_loading => 'Mit KI analysieren...';
+  String get detail_page_ai_loading => 'Tags werden vorgeschlagen...';
 
   @override
-  String get detail_page_ai_error => 'KI-Vorschlagsfehler';
+  String get detail_page_ai_error => 'Fehler bei Tag-Vorschlägen';
 
   @override
   String get share_title => 'Liste teilen';
@@ -1818,7 +1856,7 @@ class L10nDe extends L10n {
 
   @override
   String get purchase_feature_ai_tagging_unlimited =>
-      'KI-Tag-Vorschläge unbegrenzt nutzen';
+      'Tag-Vorschläge unbegrenzt nutzen';
 
   @override
   String get purchase_feature_multi_tag_search =>

@@ -1467,6 +1467,44 @@ class L10nFr extends L10n {
   String get share_already_saved => 'Cette URL est déjà sauvegardée';
 
   @override
+  String get community_tags_consent_title =>
+      'Contribuer aux « Tags de la communauté » ?';
+
+  @override
+  String get community_tags_consent_body =>
+      'L\'URL, le titre et les tags (distribution, genre, série, label, studio) des éléments enregistrés seront agrégés anonymement pour améliorer les suggestions de tags. Vous recevrez aussi les tags que d\'autres ont ajoutés à des éléments identiques ou similaires.\n\n- Les notes, évaluations et noms de listes ne sont jamais envoyés\n- Seuls les tags ajoutés par au moins 3 personnes sont suggérés\n- Vous pouvez arrêter à tout moment dans les réglages (vos tags seront retirés)';
+
+  @override
+  String get community_tags_consent_accept => 'Participer';
+
+  @override
+  String get community_tags_consent_decline => 'Pas maintenant';
+
+  @override
+  String get settings_page_community_tags =>
+      'Contribuer aux « Tags de la communauté »';
+
+  @override
+  String get settings_page_community_tags_desc =>
+      'Partager vos tags anonymement pour améliorer la suggestion de tags';
+
+  @override
+  String get detail_page_ai_from_community => 'Tags de la communauté';
+
+  @override
+  String get duplicate_url_title => 'Déjà enregistré';
+
+  @override
+  String get duplicate_url_message =>
+      'Un élément avec cette URL est déjà enregistré. Le remplacer ?';
+
+  @override
+  String get duplicate_url_overwrite => 'Remplacer';
+
+  @override
+  String get duplicate_url_overwritten => 'Remplacé';
+
+  @override
   String get share_dialog_title => 'Enregistrer dans ArchiVe';
 
   @override
@@ -1594,11 +1632,11 @@ class L10nFr extends L10n {
       'Votre collection se synchronise automatiquement entre appareils via le cloud — même en changeant de mobile';
 
   @override
-  String get pro_detail_feature_ai_tagging => 'Étiquetage automatique IA';
+  String get pro_detail_feature_ai_tagging => 'Suggestion de tags';
 
   @override
   String get pro_detail_feature_ai_tagging_desc =>
-      'Gemini AI suggère genre, casting, série, etc. à partir de l\'URL et du titre (illimité)';
+      'L\'IA suggère genre, casting, série, etc. à partir de l\'URL et du titre, en s\'aidant des tags de la communauté (illimité)';
 
   @override
   String get pro_detail_feature_ai_recommend => 'Mots-clés recommandés par IA';
@@ -1639,10 +1677,10 @@ class L10nFr extends L10n {
       'Inclut toutes les fonctionnalités Premium';
 
   @override
-  String get detail_page_ai_suggest => 'Suggérer avec IA';
+  String get detail_page_ai_suggest => 'Suggérer des tags';
 
   @override
-  String get detail_page_ai_suggest_dialog_title => 'Suggestions de tags IA';
+  String get detail_page_ai_suggest_dialog_title => 'Suggestion de tags';
 
   @override
   String get detail_page_ai_suggest_dialog_hint =>
@@ -1659,20 +1697,20 @@ class L10nFr extends L10n {
 
   @override
   String get detail_page_ai_daily_limit_title =>
-      'Limite quotidienne IA atteinte';
+      'Limite quotidienne de suggestions atteinte';
 
   @override
   String get detail_page_ai_daily_limit_body =>
-      'La suggestion de tags par IA est disponible une fois par jour en Gratuit / Premium.\nPassez à Pro pour un usage illimité.';
+      'La suggestion de tags est disponible une fois par jour en Gratuit / Premium.\nPassez à Pro pour un usage illimité.';
 
   @override
   String get detail_page_ai_upgrade_pro => 'Voir le plan Pro';
 
   @override
-  String get detail_page_ai_loading => 'Analyse par IA...';
+  String get detail_page_ai_loading => 'Suggestion des tags...';
 
   @override
-  String get detail_page_ai_error => 'Erreur de suggestion IA';
+  String get detail_page_ai_error => 'Erreur de suggestion de tags';
 
   @override
   String get share_title => 'Partager la liste';
@@ -1824,7 +1862,7 @@ class L10nFr extends L10n {
 
   @override
   String get purchase_feature_ai_tagging_unlimited =>
-      'utiliser les suggestions de tags IA sans limite';
+      'utiliser la suggestion de tags sans limite';
 
   @override
   String get purchase_feature_multi_tag_search =>

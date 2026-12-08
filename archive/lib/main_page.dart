@@ -22,6 +22,8 @@ import 'my_ad_widget.dart';
 import 'ad_badge_provider.dart';
 import 'unlock_badges.dart';
 import 'l10n/app_localizations.dart';
+import 'duplicate_url.dart';
+import 'thumbnail_queue_provider.dart';
 import 'home_tab_index_provider.dart';
 import 'save_limit_helper.dart';
 import 'app_group_service.dart';
@@ -426,21 +428,6 @@ class _MainPageState extends ConsumerState<MainPage>
     final prefs = await SharedPreferences.getInstance();
     final savedList = prefs.getStringList('saved_metadata') ?? [];
 
-    // 重複チェック
-    final isDuplicate = savedList.any((item) {
-      final map = jsonDecode(item) as Map<String, dynamic>;
-      return map['url'] == url;
-    });
-
-    if (isDuplicate) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(L10n.of(context)!.share_already_saved)),
-        );
-      }
-      return;
-    }
-
     final data = <String, dynamic>{
       'url': url,
       'title': pending['title'] ?? '',
@@ -455,8 +442,27 @@ class _MainPageState extends ConsumerState<MainPage>
       'rating': null,
     };
 
+    // 保存済みの URL なら、上書きするか確認する
+    if (DuplicateUrl.exists(savedList, url)) {
+      if (!mounted) return;
+      if (!await DuplicateUrl.confirmOverwrite(context)) return;
+      await prefs.setStringList(
+        'saved_metadata',
+        DuplicateUrl.mergeInto(savedList, data),
+      );
+      ref.read(randomImageReloadProvider.notifier).state++;
+      ref.read(listReloadProvider.notifier).state++;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(L10n.of(context)!.duplicate_url_overwritten)),
+        );
+      }
+      return;
+    }
+
     savedList.add(jsonEncode(data));
     await prefs.setStringList('saved_metadata', savedList);
+    _enqueueThumbnailIfMissing(data);
 
     ref.read(randomImageReloadProvider.notifier).state++;
     ref.read(listReloadProvider.notifier).state++;
@@ -466,6 +472,15 @@ class _MainPageState extends ConsumerState<MainPage>
         SnackBar(content: Text(L10n.of(context)!.share_saved)),
       );
     }
+  }
+
+  /// 共有で受け取った作品に画像が無ければ、バックグラウンドで取得する
+  void _enqueueThumbnailIfMissing(Map<String, dynamic> data) {
+    if ((data['image'] ?? '').toString().isNotEmpty) return;
+    ref.read(thumbnailQueueProvider.notifier).enqueue(
+          url: (data['url'] ?? '').toString(),
+          title: (data['title'] ?? '').toString(),
+        );
   }
 
   // Android: 共有インテントで受け取った URL のダイアログを表示して保存する
@@ -479,22 +494,12 @@ class _MainPageState extends ConsumerState<MainPage>
     final prefs = await SharedPreferences.getInstance();
     final savedList = prefs.getStringList('saved_metadata') ?? [];
 
-    final isDuplicate = savedList.any((item) {
-      try {
-        final map = jsonDecode(item) as Map<String, dynamic>;
-        return map['url'] == url;
-      } catch (_) {
-        return false;
-      }
-    });
-
-    if (isDuplicate) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(L10n.of(context)!.share_already_saved)),
-        );
-      }
-      return;
+    // 保存済みの URL なら、先に上書きするか確認する (保存ダイアログで入れた
+    // タイトルやリストで上書きする)
+    final overwrite = DuplicateUrl.exists(savedList, url);
+    if (overwrite) {
+      if (!await DuplicateUrl.confirmOverwrite(context)) return;
+      if (!mounted) return;
     }
 
     final allLists = prefs.getStringList('all_lists') ?? [];
@@ -521,7 +526,10 @@ class _MainPageState extends ConsumerState<MainPage>
               setDialogState(() => isFetchingTitle = false);
             });
           }
+          final cs = Theme.of(ctx).colorScheme;
+          // アプリ内の他のダイアログ (ブラウザの保存ダイアログ等) と見た目を揃える
           return AlertDialog(
+            backgroundColor: cs.secondary,
             title: Text(L10n.of(context)!.share_dialog_title),
             content: SingleChildScrollView(
               child: Column(
@@ -560,6 +568,7 @@ class _MainPageState extends ConsumerState<MainPage>
                     controller: titleController,
                     decoration: InputDecoration(
                       hintText: L10n.of(ctx)!.share_title_hint,
+                      hintStyle: const TextStyle(color: Colors.grey),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -587,10 +596,26 @@ class _MainPageState extends ConsumerState<MainPage>
             ),
             actions: [
               TextButton(
+                style: TextButton.styleFrom(
+                  elevation: 0,
+                  backgroundColor: Colors.grey[300],
+                  foregroundColor: Colors.black,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
                 onPressed: () => Navigator.pop(ctx, false),
                 child: Text(L10n.of(ctx)!.cancel),
               ),
-              ElevatedButton(
+              TextButton(
+                style: TextButton.styleFrom(
+                  elevation: 0,
+                  backgroundColor: cs.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
                 onPressed: () => Navigator.pop(ctx, true),
                 child: Text(L10n.of(ctx)!.save),
               ),
@@ -619,15 +644,29 @@ class _MainPageState extends ConsumerState<MainPage>
       'rating': null,
     };
 
-    savedList.add(jsonEncode(data));
-    await prefs.setStringList('saved_metadata', savedList);
+    if (overwrite) {
+      await prefs.setStringList(
+        'saved_metadata',
+        DuplicateUrl.mergeInto(savedList, data),
+      );
+    } else {
+      savedList.add(jsonEncode(data));
+      await prefs.setStringList('saved_metadata', savedList);
+      _enqueueThumbnailIfMissing(data);
+    }
 
     ref.read(randomImageReloadProvider.notifier).state++;
     ref.read(listReloadProvider.notifier).state++;
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(L10n.of(context)!.share_saved)),
+        SnackBar(
+          content: Text(
+            overwrite
+                ? L10n.of(context)!.duplicate_url_overwritten
+                : L10n.of(context)!.share_saved,
+          ),
+        ),
       );
     }
   }
@@ -930,6 +969,7 @@ class _MainPageState extends ConsumerState<MainPage>
   /// version.json のお知らせ文を端末の言語で選ぶ。
   ///
   /// `messages` は言語ごとの文言 (キーは ARB と同じ: ja / en / zh-Hans など)。
+  /// 行頭の [ios] / [android] で端末ごとに出し分ける ([_filterPlatformLines])。
   /// 該当言語が無ければ英語、それも無ければ従来の `message` を使う
   /// (`message` は messages に対応していない古いアプリ向けにも残している)。
   String _localizedUpdateMessage(
@@ -948,9 +988,24 @@ class _MainPageState extends ConsumerState<MainPage>
     ];
     for (final key in candidates) {
       final text = messages[key];
-      if (text is String && text.trim().isNotEmpty) return text;
+      if (text is String && text.trim().isNotEmpty) {
+        return _filterPlatformLines(text);
+      }
     }
     return fallback;
+  }
+
+  /// 先頭に [ios] / [android] が付いた行は、その端末のときだけ残す (印は外す)。
+  /// 片方の端末だけの改修を、もう一方の利用者に見せないため。
+  String _filterPlatformLines(String text) {
+    final mine = Platform.isIOS ? '[ios]' : '[android]';
+    final other = Platform.isIOS ? '[android]' : '[ios]';
+    return text
+        .split('\n')
+        .where((line) => !line.startsWith(other))
+        .map((line) =>
+            line.startsWith(mine) ? line.substring(mine.length) : line)
+        .join('\n');
   }
 
   //アップデートダイアログ
@@ -1111,9 +1166,12 @@ class _ListNavIcon extends ConsumerWidget {
             t.status == DownloadStatus.downloading ||
             t.status == DownloadStatus.queued)
         .toList();
-    if (active.isEmpty) return const Icon(Icons.folder);
-    final overall = active.fold<double>(0.0, (a, t) => a + t.progress) /
-        active.length;
+    // 保存後のサムネ取得中も、進行中の作業として同じ表示にする
+    final thumbPending = ref.watch(thumbnailQueueProvider).isNotEmpty;
+    if (active.isEmpty && !thumbPending) return const Icon(Icons.folder);
+    final overall = active.isEmpty
+        ? 0.0
+        : active.fold<double>(0.0, (a, t) => a + t.progress) / active.length;
     final color = Theme.of(context).colorScheme.primary;
     return SizedBox(
       width: 26,
@@ -1129,7 +1187,11 @@ class _ListNavIcon extends ConsumerWidget {
               backgroundColor: color.withValues(alpha: 0.18),
             ),
           ),
-          Icon(Icons.arrow_downward, size: 14, color: color),
+          Icon(
+            active.isEmpty ? Icons.image_outlined : Icons.arrow_downward,
+            size: 14,
+            color: color,
+          ),
         ],
       ),
     );

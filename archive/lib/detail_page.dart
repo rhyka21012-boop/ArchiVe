@@ -21,6 +21,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'activity_service.dart';
 import 'download_queue_provider.dart';
+import 'thumbnail_queue_provider.dart';
+import 'community_tags_service.dart';
 import 'download_progress_fab.dart';
 import 'offline_quality_picker.dart';
 import 'local_video_player_page.dart';
@@ -35,6 +37,7 @@ import 'premium_detail.dart';
 import 'pro_detail.dart';
 import 'ai_service.dart';
 import 'l10n/app_localizations.dart';
+import 'duplicate_url.dart';
 import 'unlock_badges.dart';
 import 'chara.dart';
 import 'tutorial_page.dart';
@@ -108,6 +111,13 @@ class _DetailPageState extends ConsumerState<DetailPage> {
   //編集モードの有効無効
   bool isEditing = false;
 
+  /// まだ一度も保存していない新規作成か。保存ボタンの左にオフライン保存の
+  /// トグルを出す (保存後は閲覧画面の既存のダウンロードボタンを使う)
+  bool _isNewItem = false;
+
+  /// 新規保存と同時にオフライン保存も始めるか
+  bool _offlineOnSave = false;
+
   //選択中の評価
   String? selectedRating;
 
@@ -131,10 +141,10 @@ class _DetailPageState extends ConsumerState<DetailPage> {
 
   bool _isPremium = false;
   bool _isPro = false;
-  // 非 Pro 向けに「AI タグ提案 FAB」を今日だけ非表示にするフラグ
+  // 非 Pro 向けに「タグ提案 FAB」を今日だけ非表示にするフラグ
   // (ユーザーが FAB 右上の × を押した日付を prefs に保存し翌日には自動復帰)
   bool _aiFabHiddenToday = false;
-  // 非 Pro 向けの AI タグ提案 1日1回制限用: 最終利用日 (yyyy-MM-dd)
+  // 非 Pro 向けの タグ提案 1日1回制限用: 最終利用日 (yyyy-MM-dd)
   String? _aiLastUsedDate;
   static const _kPrefAiFabHiddenDate = 'ai_fab_hidden_date';
   static const _kPrefAiLastUsedDate = 'ai_last_used_date';
@@ -267,6 +277,7 @@ class _DetailPageState extends ConsumerState<DetailPage> {
 
     _originalUrl = widget.url ?? '';
     _urlController.text = _originalUrl;
+    unawaited(_detectNewItem());
     _controllers['cast'] = _castController;
     _controllers['genre'] = _genreController;
     _controllers['series'] = _seriesController;
@@ -485,50 +496,6 @@ class _DetailPageState extends ConsumerState<DetailPage> {
   }
   */
 
-  /// 保存ボタン押下時に呼ばれるエントリ。
-  /// - 既にサムネ取得済み → 即 return
-  /// - バックグラウンドフェッチが実行中 → その future をローディングUI付きで await
-  /// - どちらでもなければ、ローディングUI付きで新規フェッチ
-  Future<void> _initializeThumbnail(String url) async {
-    if (_thumbnailUrl != null && _thumbnailUrl!.isNotEmpty) return;
-
-    if (_thumbnailFetchFuture != null) {
-      // 進行中のバックグラウンドフェッチを、ローディングUIを出しつつ待つ
-      _cancelThumbnailFetch = false;
-      setState(() {
-        _isLoadingThumbnail = true;
-        _showSkipButton = false;
-      });
-      _skipTimer?.cancel();
-      _skipTimer = Timer(const Duration(seconds: 3), () {
-        if (!mounted) return;
-        setState(() {
-          _showSkipButton = true;
-        });
-      });
-      try {
-        await _thumbnailFetchFuture;
-      } catch (_) {}
-      _skipTimer?.cancel();
-      if (mounted) {
-        setState(() {
-          _isLoadingThumbnail = false;
-          _showSkipButton = false;
-        });
-      }
-      // フェッチ成功でサムネがセットされた場合は永続化
-      if (mounted &&
-          _thumbnailUrl != null &&
-          _thumbnailUrl!.isNotEmpty) {
-        await _saveChanges(exitEditMode: false);
-      }
-      return;
-    }
-
-    // 通常フロー: 表示付き + 永続化
-    await _runThumbnailFetch(url, showUi: true, persist: true);
-  }
-
   /// URL 入力直後や URL 欄フォーカスアウト時に呼ぶバックグラウンドフェッチ。
   /// - ローディングUIは出さない
   /// - フェッチ結果は _thumbnailUrl にセットするのみで、prefs への永続化はしない
@@ -594,6 +561,40 @@ class _DetailPageState extends ConsumerState<DetailPage> {
           _showSkipButton = false;
         });
       }
+    }
+  }
+
+  /// URL 未指定、または指定 URL がまだ保存されていなければ新規作成とみなす
+  /// (クリップボードや共有から URL 入りで開かれる新規作成もあるため、URL の有無だけでは決めない)
+  Future<void> _detectNewItem() async {
+    final url = widget.url?.trim() ?? '';
+    var isNew = url.isEmpty;
+    if (!isNew) {
+      final prefs = await SharedPreferences.getInstance();
+      isNew = !DuplicateUrl.exists(
+        prefs.getStringList('saved_metadata') ?? const [],
+        url,
+      );
+    }
+    if (mounted && isNew != _isNewItem) setState(() => _isNewItem = isNew);
+  }
+
+  /// 保存済みデータからサムネを読み直して表示に反映する
+  Future<void> _reloadThumbnailFromSaved(String url) async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final item in prefs.getStringList('saved_metadata') ?? const []) {
+      try {
+        final map = jsonDecode(item) as Map<String, dynamic>;
+        if (map['url'] != url) continue;
+        final image = (map['image'] ?? '').toString();
+        if (image.isNotEmpty && mounted) {
+          setState(() {
+            _thumbnailUrl = image;
+            _thumbnailUrlSource = url;
+          });
+        }
+        return;
+      } catch (_) {}
     }
   }
 
@@ -701,6 +702,8 @@ class _DetailPageState extends ConsumerState<DetailPage> {
 
   //入力情報を保存
   Future<void> _saveChanges({bool exitEditMode = true}) async {
+    // 保存ボタンでの初回保存か (評価タップ等の自動保存では対象外)
+    final firstExplicitSave = exitEditMode && _isNewItem;
     final prefs = await SharedPreferences.getInstance();
     final newUrl = _urlController.text.trim();
     final colorScheme = Theme.of(context).colorScheme;
@@ -742,6 +745,17 @@ class _DetailPageState extends ConsumerState<DetailPage> {
             ),
       );
       return; // 保存処理を中断
+    }
+
+    // 新規作成や URL の変更で、別の保存済み作品と同じ URL になる場合は
+    // 黙って混ぜずに上書きするか確認する
+    if (_originalUrl.trim() != newUrl &&
+        DuplicateUrl.exists(
+          prefs.getStringList('saved_metadata') ?? [],
+          newUrl,
+        )) {
+      if (!await DuplicateUrl.confirmOverwrite(context)) return;
+      if (!mounted) return;
     }
 
     // URLが変更されている場合の処理
@@ -850,12 +864,24 @@ class _DetailPageState extends ConsumerState<DetailPage> {
     bool success = await prefs.setStringList('saved_metadata', updatedList);
 
     if (exitEditMode) {
-      await _initializeThumbnail(_urlController.text);
+      // サムネが未取得なら、保存は待たせずにバックグラウンドで取得する
+      // (以前はここで最大 30 秒、全画面のローディングで待たせていた)
+      final hasThumb = (data['image'] ?? '').toString().isNotEmpty;
+      if (!hasThumb && _urlController.text.trim().isNotEmpty) {
+        _cancelThumbnailFetch = true;
+        ref.read(thumbnailQueueProvider.notifier).enqueue(
+              url: _urlController.text,
+              title: _titleController.text,
+            );
+      }
       setState(() => isEditing = false);
     }
 
     //保存完了時
     if (success) {
+      // 以降の自動保存 (評価タップ・サムネ取得など) で、自分自身を
+      // 重複として確認しないよう、保存した URL を基準にする
+      _originalUrl = _urlController.text.trim();
       // 保存済みスナップショット更新 → 以降 unsaved diff が無い状態に
       _snapshotEditFields();
       // 新規保存 (URL 一致なし = 追加) のみ ActivityService に記録
@@ -870,8 +896,26 @@ class _DetailPageState extends ConsumerState<DetailPage> {
 
       widget.onCreated?.call(); //作成処理の最後に親に通知
 
-      // 保存完了後にレビュー促進
-      await _maybeShowReviewPrompt();
+      // 「みんなのタグ」に協力している人だけ、この作品のタグを匿名で送る
+      unawaited(CommunityTagsService.contributeIfConsented(data));
+
+      var startedOffline = false;
+      if (firstExplicitSave) {
+        final startOffline = _offlineOnSave;
+        setState(() {
+          _isNewItem = false;
+          _offlineOnSave = false;
+        });
+        if (startOffline) {
+          // 既存のダウンロードボタンと同じ流れ (権利の確認 → 画質選択 → 開始)
+          await _handleOfflineDownload();
+          startedOffline = true;
+        }
+      }
+
+      // 保存完了後にレビュー促進。
+      // オフライン保存の確認と続けて出ると重なるので、そのときは出さない
+      if (!startedOffline) await _maybeShowReviewPrompt();
     } else {}
 
     await _saveLocalImages();
@@ -931,6 +975,12 @@ class _DetailPageState extends ConsumerState<DetailPage> {
           onPressed: _confirmDelete,
           backgroundColor: chipBg,
         ),
+        // 新規作成のときだけ、保存と同時にオフライン保存するかを選べる
+        if (_isNewItem)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 6, left: 4),
+            child: _offlineToggle(colorScheme, chipBg),
+          ),
         Padding(
           key: _saveIconKey,
           padding:
@@ -1006,6 +1056,44 @@ class _DetailPageState extends ConsumerState<DetailPage> {
           ),
         ),
       ],
+    );
+  }
+
+  /// 新規保存時のオフライン保存トグル。オンでテーマ色、オフで白
+  Widget _offlineToggle(ColorScheme colorScheme, Color chipBg) {
+    final on = _offlineOnSave;
+    final fg = on ? Colors.white : Colors.black87;
+    return Material(
+      color: on ? colorScheme.primary : chipBg,
+      borderRadius: BorderRadius.circular(22),
+      elevation: 1,
+      shadowColor: Colors.black26,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: () => setState(() => _offlineOnSave = !_offlineOnSave),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                on ? Icons.download_done : Icons.download_outlined,
+                size: 16,
+                color: fg,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                L10n.of(context)!.detail_page_offline,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -1338,6 +1426,14 @@ class _DetailPageState extends ConsumerState<DetailPage> {
 
     final tutorialStep = ref.watch(tutorialStepProvider);
 
+    // バックグラウンドのサムネ取得が終わったら、保存された画像を表示に反映する
+    ref.listen<List<ThumbnailJob>>(thumbnailQueueProvider, (prev, next) {
+      final url = _urlController.text.trim();
+      final was = prev?.any((j) => j.url == url) ?? false;
+      final now = next.any((j) => j.url == url);
+      if (was && !now) _reloadThumbnailFromSaved(url);
+    });
+
     return Stack(
       children: [
         WillPopScope(
@@ -1589,6 +1685,27 @@ class _DetailPageState extends ConsumerState<DetailPage> {
                                         ),
                                       ],
                                     ),
+                                  ),
+                                ),
+                              );
+                            } else if (ref
+                                .watch(thumbnailQueueProvider)
+                                .any((j) =>
+                                    j.url == _urlController.text.trim())) {
+                              // バックグラウンドでサムネ取得中
+                              return SizedBox(
+                                height: 300,
+                                child: Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const CircularProgressIndicator(),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        L10n.of(context)!
+                                            .detail_page_fetching_thumbnail,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               );
@@ -2611,7 +2728,7 @@ class _DetailPageState extends ConsumerState<DetailPage> {
     );
   }
 
-  /// AI タグ提案 FAB（Twitter風：下スクロールで隠す、上で表示）
+  /// タグ提案 FAB（Twitter風：下スクロールで隠す、上で表示）
   // AppBar 右側のダウンロードアイコン
   // - 未 DL: download_rounded (押下でダウンロード開始)
   // - DL 中: downloading + 進捗％ 表示 (押下でキャンセル)
@@ -3220,6 +3337,9 @@ class _DetailPageState extends ConsumerState<DetailPage> {
     if (_isPro) {
       ref.read(unlockBadgesProvider.notifier).markSeen(UnlockFeature.aiTagging);
     }
+    // 初回だけ「みんなのタグ」への協力 (タグの匿名共有) を尋ねる
+    await CommunityTagsService.askIfNeeded(context);
+    if (!mounted) return;
 
     setState(() => _isFetchingAi = true);
     SuggestedTags? tags;
@@ -3425,34 +3545,41 @@ class _DetailPageState extends ConsumerState<DetailPage> {
           kTagCast,
           tagLabelOr(tagLabels, kTagCast, l.detail_page_cast_short), tags.cast,
           existingByCategory['cast'] ?? {}, currentTagsByCat['cast']!,
-          coOccur['cast'] ?? const {}, _castController),
+          coOccur['cast'] ?? const {}, _castController,
+          community: tags.community['cast'] ?? const []),
       _AiTagSection(
           kTagGenre,
           tagLabelOr(tagLabels, kTagGenre, l.detail_page_genre_short),
           tags.genre,
           existingByCategory['genre'] ?? {}, currentTagsByCat['genre']!,
-          coOccur['genre'] ?? const {}, _genreController),
+          coOccur['genre'] ?? const {}, _genreController,
+          community: tags.community['genre'] ?? const []),
       _AiTagSection(
           kTagSeries,
           tagLabelOr(tagLabels, kTagSeries, l.detail_page_series_short),
           tags.series,
           existingByCategory['series'] ?? {}, currentTagsByCat['series']!,
-          coOccur['series'] ?? const {}, _seriesController),
+          coOccur['series'] ?? const {}, _seriesController,
+          community: tags.community['series'] ?? const []),
       _AiTagSection(
           kTagMaker,
           tagLabelOr(tagLabels, kTagMaker, l.detail_page_maker_short),
           tags.maker,
           existingByCategory['maker'] ?? {}, currentTagsByCat['maker']!,
-          coOccur['maker'] ?? const {}, _makerController),
+          coOccur['maker'] ?? const {}, _makerController,
+          community: tags.community['maker'] ?? const []),
       _AiTagSection(
           kTagLabel,
           tagLabelOr(tagLabels, kTagLabel, l.detail_page_label_short),
           tags.label,
           existingByCategory['label'] ?? {}, currentTagsByCat['label']!,
-          coOccur['label'] ?? const {}, _labelController),
+          coOccur['label'] ?? const {}, _labelController,
+          community: tags.community['label'] ?? const []),
     ]
         .where((s) =>
-            s.aiSuggestions.isNotEmpty || s.librarySuggestions.isNotEmpty)
+            s.aiSuggestions.isNotEmpty ||
+            s.communitySuggestions.isNotEmpty ||
+            s.librarySuggestions.isNotEmpty)
         .toList();
 
     // 初期選択: AI 提案は全部選択、既存ライブラリタグは選択しない
@@ -3549,6 +3676,76 @@ class _DetailPageState extends ConsumerState<DetailPage> {
                             );
                           }).toList(),
                         ),
+                      // みんなのタグ: 同じ・似た作品に他の利用者が付けたタグ (人数付き)
+                      if (section.communitySuggestions.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.groups_outlined,
+                                size: 12,
+                                color: colorScheme.onSurface
+                                    .withValues(alpha: 0.5),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                l.detail_page_ai_from_community,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: colorScheme.onSurface
+                                      .withValues(alpha: 0.5),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: section.communitySuggestions.map((t) {
+                            final isOn = selected[section.category]!
+                                .contains(t.name);
+                            return FilterChip(
+                              label: Text('#${t.name}  ${t.count}'),
+                              selected: isOn,
+                              showCheckmark: false,
+                              visualDensity: const VisualDensity(
+                                horizontal: -1,
+                                vertical: -1,
+                              ),
+                              labelStyle: TextStyle(
+                                color: isOn
+                                    ? Colors.white
+                                    : colorScheme.onSurface
+                                        .withValues(alpha: 0.7),
+                                fontWeight: isOn
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
+                                fontSize: 12,
+                              ),
+                              selectedColor: Colors.blue.shade600,
+                              backgroundColor: colorScheme.onSurface
+                                  .withValues(alpha: 0.05),
+                              side: BorderSide.none,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              onSelected: (v) {
+                                setDlg(() {
+                                  if (v) {
+                                    selected[section.category]!.add(t.name);
+                                  } else {
+                                    selected[section.category]!
+                                        .remove(t.name);
+                                  }
+                                });
+                              },
+                            );
+                          }).toList(),
+                        ),
+                      ],
                       // 既存ライブラリからの候補 (緑系: 未選択が既定)
                       if (section.librarySuggestions.isNotEmpty) ...[
                         const SizedBox(height: 6),
@@ -4837,6 +5034,9 @@ class _AiTagSection {
   /// - 共起 0 のタグは非表示 (アンカーが無い場合はアルファベット順で全件)
   /// - 最大 [_maxLibrarySuggestions] 件まで
   final List<String> librarySuggestions;
+
+  /// みんなのタグ (現在の作品・AI 提案と重複するものは除く)
+  final List<CommunityTag> communitySuggestions;
   final TextEditingController controller;
 
   static const int _maxLibrarySuggestions = 15;
@@ -4848,12 +5048,17 @@ class _AiTagSection {
     Set<String> librarySet,
     Set<String> currentTags,
     Map<String, int> coOccurCounts,
-    this.controller,
-  )   : aiSuggestions = ai.where((t) => !currentTags.contains(t)).toList(),
+    this.controller, {
+    List<CommunityTag> community = const [],
+  })  : aiSuggestions = ai.where((t) => !currentTags.contains(t)).toList(),
+        communitySuggestions = community
+            .where((t) => !currentTags.contains(t.name) && !ai.contains(t.name))
+            .toList(),
         librarySuggestions = _buildLibrarySuggestions(
           librarySet: librarySet,
           currentTags: currentTags,
-          aiTags: ai,
+          // みんなのタグに出したものはライブラリ候補に重ねて出さない
+          aiTags: [...ai, ...community.map((t) => t.name)],
           coOccurCounts: coOccurCounts,
         );
 

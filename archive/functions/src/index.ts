@@ -4,6 +4,13 @@ import {setGlobalOptions} from "firebase-functions/v2";
 import {GoogleGenAI, HarmCategory, HarmBlockThreshold} from "@google/genai";
 import * as admin from "firebase-admin";
 import * as crypto from "crypto";
+import {
+  CommunityTags,
+  communityPromptLines,
+  contribute,
+  lookupCommunityTags,
+  withdraw,
+} from "./community_tags";
 
 // 東京リージョンに固定
 setGlobalOptions({region: "asia-northeast1"});
@@ -30,6 +37,8 @@ interface SuggestTagsResponse {
   series: string[];
   label: string[];
   maker: string[];
+  /** 同じ・似た作品に他の利用者が付けたタグ (人数付き) */
+  community?: CommunityTags;
 }
 
 /**
@@ -143,10 +152,17 @@ export const suggestTags = onCall<SuggestTagsRequest>(
       }
     }
 
-    // ページ本文を取得（URLがある場合のみ）
-    const pageMeta = url ? await fetchPageMeta(url) : {};
-
     const ai = new GoogleGenAI({apiKey: geminiKey.value()});
+    // ページ本文の取得 (URL がある場合のみ) と並行して、
+    // 他の利用者が同じ・似た作品に付けたタグを集める
+    const [pageMeta, community] = await Promise.all([
+      url ? fetchPageMeta(url) : Promise.resolve({} as Awaited<ReturnType<typeof fetchPageMeta>>),
+      lookupCommunityTags(db, ai, url ?? "", title ?? "").catch((e) => {
+        console.error("community tags error:", e);
+        return undefined;
+      }),
+    ]);
+    const communityText = community ? communityPromptLines(community) : "";
 
     const prompt = `あなたは動画コンテンツのアーカイブ用メタデータ分類アシスタントです。
 このアプリは個人がさまざまな動画URLを保存・整理するためのもので、後から検索・分類するためのタグを付ける目的です。
@@ -162,7 +178,7 @@ export const suggestTags = onCall<SuggestTagsRequest>(
 【入力情報】
 URL: ${url ?? ""}
 タイトル: ${title ?? ""}
-${pageMeta.title ? `ページタイトル: ${pageMeta.title}\n` : ""}${pageMeta.siteName ? `サイト名: ${pageMeta.siteName}\n` : ""}${pageMeta.ogDescription ? `OG説明: ${pageMeta.ogDescription}\n` : ""}${pageMeta.description ? `meta説明: ${pageMeta.description}\n` : ""}${pageMeta.bodySnippet ? `本文抜粋:\n${pageMeta.bodySnippet}\n` : ""}
+${pageMeta.title ? `ページタイトル: ${pageMeta.title}\n` : ""}${pageMeta.siteName ? `サイト名: ${pageMeta.siteName}\n` : ""}${pageMeta.ogDescription ? `OG説明: ${pageMeta.ogDescription}\n` : ""}${pageMeta.description ? `meta説明: ${pageMeta.description}\n` : ""}${pageMeta.bodySnippet ? `本文抜粋:\n${pageMeta.bodySnippet}\n` : ""}${communityText ? `\n【他の利用者が同じ・似た作品に付けたタグ（人数）】\n${communityText}\n入力情報と矛盾しなければ、人数の多いものを優先して採用すること。\n` : ""}
 
 【返却形式】（マークダウンや余計な文字なし、純粋なJSON）
 {
@@ -257,6 +273,7 @@ YouTube → genre:["ゲーム実況","FPS"], cast:["チャンネル名"], maker:
         series: sanitizeArray(parsed.series),
         label: sanitizeArray(parsed.label),
         maker: sanitizeArray(parsed.maker),
+        community,
       };
 
       // 成功時のみ、非 Pro の最終利用日を更新
@@ -917,5 +934,36 @@ export const submitFeedback = onCall<SubmitFeedbackRequest>(
     }
 
     return {ok: true};
+  },
+);
+
+// ─────────────────────────────────────────────────────────────
+// みんなのタグ: 送信と取り消し (中身は community_tags.ts)
+// ─────────────────────────────────────────────────────────────
+
+/** 同意した利用者の作品タグを匿名で集計に加える (1 回 50 件まで) */
+export const contributeTags = onCall<{items?: unknown}>(
+  {secrets: [geminiKey], maxInstances: 5, timeoutSeconds: 120},
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Sign-in required");
+    }
+    const items = Array.isArray(request.data?.items) ? request.data.items : [];
+    if (items.length === 0) return {accepted: 0};
+    const ai = new GoogleGenAI({apiKey: geminiKey.value()});
+    const accepted = await contribute(db, ai, request.auth.uid, items);
+    return {accepted};
+  },
+);
+
+/** 同意の取り消し: その人の分を集計から取り除く */
+export const withdrawTags = onCall<{}>(
+  {maxInstances: 3, timeoutSeconds: 300},
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Sign-in required");
+    }
+    const removed = await withdraw(db, request.auth.uid);
+    return {removed};
   },
 );

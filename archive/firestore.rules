@@ -37,5 +37,15 @@ service cloud.firestore {
     match /feedback_rate/{key} {
       allow read, write: if false;
     }
+
+    // みんなのタグ: Cloud Function (contributeTags / suggestTags / withdrawTags) だけが
+    // 読み書きする。個々の利用者のタグ (contributors) を他人に見せないため、
+    // クライアントからは一切アクセスさせない
+    match /tag_works/{workKey}/{document=**} {
+      allow read, write: if false;
+    }
+    match /tag_contrib_quota/{key} {
+      allow read, write: if false;
+    }
   }
 }

@@ -29,6 +29,7 @@ import 'package:in_app_review/in_app_review.dart';
 import 'ad_badge_provider.dart';
 import 'l10n/app_localizations.dart';
 import 'unlock_badges.dart';
+import 'community_tags_service.dart';
 import 'chara.dart';
 import 'download_queue_provider.dart';
 import 'rating_label_provider.dart';
@@ -45,6 +46,9 @@ class SettingsPage extends ConsumerStatefulWidget {
 
 class SettingsPageState extends ConsumerState<SettingsPage> {
   bool _notificationsEnabled = true;
+
+  /// 「みんなのタグ」への協力 (作品タグの匿名共有)。未回答はオフ扱い
+  bool _communityTags = false;
 
   bool _isPremium = false;
   bool _isPro = false;
@@ -439,6 +443,8 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
     setState(() {
       _notificationsEnabled = prefs.getBool('notifications') ?? true;
     });
+    final consent = await CommunityTagsService.consent();
+    if (mounted) setState(() => _communityTags = consent ?? false);
   }
 
   Future<void> _saveSettings() async {
@@ -772,6 +778,22 @@ class SettingsPageState extends ConsumerState<SettingsPage> {
                 _proGatedTile(
                   title: 'バックアップから復元',
                   onTap: _confirmRestore,
+                ),
+                // 同意の変更。オンで保存済み作品のタグを送り、オフで集計から取り除く
+                SwitchListTile(
+                  title: Text(
+                    L10n.of(context)!.settings_page_community_tags,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(
+                    L10n.of(context)!.settings_page_community_tags_desc,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  value: _communityTags,
+                  onChanged: (v) {
+                    setState(() => _communityTags = v);
+                    CommunityTagsService.setConsent(v);
+                  },
                 ),
               ],
             ),

@@ -1407,6 +1407,41 @@ class L10nKo extends L10n {
   String get share_already_saved => '이 URL은 이미 저장되어 있습니다';
 
   @override
+  String get community_tags_consent_title => '「모두의 태그」에 참여하시겠어요?';
+
+  @override
+  String get community_tags_consent_body =>
+      '저장한 작품의 URL·제목·태그(출연자·장르·시리즈·레이블·제작사)를 익명으로 집계하여 태그 제안에 활용합니다. 다른 사람이 같은 작품이나 비슷한 작품에 붙인 태그도 제안받을 수 있습니다.\n\n- 메모·평가·리스트 이름은 보내지 않습니다\n- 3명 이상이 붙인 태그만 제안에 사용됩니다\n- 설정에서 언제든지 그만둘 수 있습니다 (그만두면 보낸 태그는 집계에서 제거됩니다)';
+
+  @override
+  String get community_tags_consent_accept => '참여하기';
+
+  @override
+  String get community_tags_consent_decline => '참여하지 않기';
+
+  @override
+  String get settings_page_community_tags => '「모두의 태그」에 참여';
+
+  @override
+  String get settings_page_community_tags_desc =>
+      '작품의 태그를 익명으로 공유하여 태그 제안의 정확도를 높입니다';
+
+  @override
+  String get detail_page_ai_from_community => '모두의 태그';
+
+  @override
+  String get duplicate_url_title => '이미 저장되어 있습니다';
+
+  @override
+  String get duplicate_url_message => '이 URL의 작품이 이미 저장되어 있습니다. 덮어쓰시겠습니까?';
+
+  @override
+  String get duplicate_url_overwrite => '덮어쓰기';
+
+  @override
+  String get duplicate_url_overwritten => '덮어썼습니다';
+
+  @override
   String get share_dialog_title => 'ArchiVe에 저장';
 
   @override
@@ -1530,11 +1565,11 @@ class L10nKo extends L10n {
       '클라우드로 여러 기기 간 컬렉션을 자동 동기화. 기기 변경 시에도 그대로 유지';
 
   @override
-  String get pro_detail_feature_ai_tagging => 'AI 자동 태그';
+  String get pro_detail_feature_ai_tagging => '태그 제안';
 
   @override
   String get pro_detail_feature_ai_tagging_desc =>
-      'URL과 제목을 기반으로 Gemini AI가 장르·출연자·시리즈 등을 제안 (무제한)';
+      'URL과 제목을 바탕으로 AI가 장르·출연자·시리즈 등을 제안하며, 모두의 태그도 참고합니다 (무제한)';
 
   @override
   String get pro_detail_feature_ai_recommend => 'AI 추천 키워드';
@@ -1573,10 +1608,10 @@ class L10nKo extends L10n {
   String get plans_page_includes_premium => '모든 Premium 기능 포함';
 
   @override
-  String get detail_page_ai_suggest => 'AI로 태그 제안';
+  String get detail_page_ai_suggest => '태그 제안';
 
   @override
-  String get detail_page_ai_suggest_dialog_title => 'AI 태그 제안';
+  String get detail_page_ai_suggest_dialog_title => '태그 제안';
 
   @override
   String get detail_page_ai_suggest_dialog_hint => '추천 태그입니다! 적용할 태그를 선택해 주세요.';
@@ -1591,20 +1626,20 @@ class L10nKo extends L10n {
   String get detail_page_ai_from_library => '기존 태그에서';
 
   @override
-  String get detail_page_ai_daily_limit_title => '오늘의 AI 사용 한도에 도달했습니다';
+  String get detail_page_ai_daily_limit_title => '오늘의 태그 제안 한도에 도달했습니다';
 
   @override
   String get detail_page_ai_daily_limit_body =>
-      'AI 태그 제안은 무료판 / Premium 요금제에서 하루 1회 이용할 수 있습니다.\nPro 요금제라면 무제한으로 사용할 수 있습니다.';
+      '태그 제안은 무료판 / Premium 요금제에서 하루 1회 이용할 수 있습니다.\nPro 요금제라면 무제한으로 사용할 수 있습니다.';
 
   @override
   String get detail_page_ai_upgrade_pro => 'Pro 요금제 보기';
 
   @override
-  String get detail_page_ai_loading => 'AI 분석 중...';
+  String get detail_page_ai_loading => '태그 제안 중...';
 
   @override
-  String get detail_page_ai_error => 'AI 제안 오류';
+  String get detail_page_ai_error => '태그 제안 오류';
 
   @override
   String get share_title => '목록 공유';
@@ -1745,7 +1780,7 @@ class L10nKo extends L10n {
   String get purchase_feature_ai_recommend => 'AI 추천 키워드 생성을';
 
   @override
-  String get purchase_feature_ai_tagging_unlimited => 'AI 태그 제안 무제한 이용을';
+  String get purchase_feature_ai_tagging_unlimited => '태그 제안 무제한 이용을';
 
   @override
   String get purchase_feature_multi_tag_search => '여러 태그를 조합한 필터 검색을';

@@ -1407,6 +1407,40 @@ class L10nJa extends L10n {
   String get share_already_saved => 'このURLはすでに保存されています';
 
   @override
+  String get community_tags_consent_title => '「みんなのタグ」に協力しますか？';
+
+  @override
+  String get community_tags_consent_body =>
+      '保存した作品の URL・タイトル・タグ（出演者・ジャンル・シリーズ・レーベル・メーカー）を匿名で集計し、タグ提案に役立てます。あなたにも、他の人が同じ作品や似た作品に付けたタグが提案されるようになります。\n\n・メモ・評価・リスト名は送りません\n・3人以上が付けたタグだけが提案に使われます\n・設定からいつでもやめられます（やめると、送ったタグは集計から取り除きます）';
+
+  @override
+  String get community_tags_consent_accept => '協力する';
+
+  @override
+  String get community_tags_consent_decline => '協力しない';
+
+  @override
+  String get settings_page_community_tags => '「みんなのタグ」に協力';
+
+  @override
+  String get settings_page_community_tags_desc => '作品のタグを匿名で共有して、タグ提案の精度を上げます';
+
+  @override
+  String get detail_page_ai_from_community => 'みんなのタグ';
+
+  @override
+  String get duplicate_url_title => 'すでに保存されています';
+
+  @override
+  String get duplicate_url_message => 'このURLの作品はすでに保存されています。上書きしますか？';
+
+  @override
+  String get duplicate_url_overwrite => '上書きする';
+
+  @override
+  String get duplicate_url_overwritten => '上書きしました';
+
+  @override
   String get share_dialog_title => 'ArchiVe に保存';
 
   @override
@@ -1530,11 +1564,11 @@ class L10nJa extends L10n {
       'クラウド経由で複数端末間のコレクションを自動同期。機種変更もそのまま';
 
   @override
-  String get pro_detail_feature_ai_tagging => 'AI自動タグ付け';
+  String get pro_detail_feature_ai_tagging => 'タグ提案';
 
   @override
   String get pro_detail_feature_ai_tagging_desc =>
-      'URL・タイトルからGemini AIがジャンル・出演者・シリーズ等を提案（無制限）';
+      'URL・タイトルから AI がジャンル・出演者・シリーズ等を提案。みんなのタグも参考にします（回数無制限）';
 
   @override
   String get pro_detail_feature_ai_recommend => 'AIおすすめキーワード';
@@ -1574,10 +1608,10 @@ class L10nJa extends L10n {
   String get plans_page_includes_premium => 'Premium全機能を含む';
 
   @override
-  String get detail_page_ai_suggest => 'AIでタグ提案';
+  String get detail_page_ai_suggest => 'タグ提案';
 
   @override
-  String get detail_page_ai_suggest_dialog_title => 'AIタグの提案';
+  String get detail_page_ai_suggest_dialog_title => 'タグ提案';
 
   @override
   String get detail_page_ai_suggest_dialog_hint =>
@@ -1593,20 +1627,20 @@ class L10nJa extends L10n {
   String get detail_page_ai_from_library => '既存のタグから';
 
   @override
-  String get detail_page_ai_daily_limit_title => '本日の AI 利用上限に達しました';
+  String get detail_page_ai_daily_limit_title => '本日のタグ提案の上限に達しました';
 
   @override
   String get detail_page_ai_daily_limit_body =>
-      'AI タグ提案は無料版 / Premium プランで 1 日 1 回までご利用いただけます。\nPro プランなら無制限に使えます。';
+      'タグ提案は無料版 / Premium プランで 1 日 1 回までご利用いただけます。\nPro プランなら無制限に使えます。';
 
   @override
   String get detail_page_ai_upgrade_pro => 'Pro プランを見る';
 
   @override
-  String get detail_page_ai_loading => 'AIで分析中...';
+  String get detail_page_ai_loading => 'タグを提案中...';
 
   @override
-  String get detail_page_ai_error => 'AIタグ提案エラー';
+  String get detail_page_ai_error => 'タグ提案エラー';
 
   @override
   String get share_title => 'リストを共有';
@@ -1746,7 +1780,7 @@ class L10nJa extends L10n {
   String get purchase_feature_ai_recommend => 'AIおすすめキーワードの生成';
 
   @override
-  String get purchase_feature_ai_tagging_unlimited => 'AIタグ提案の回数無制限利用';
+  String get purchase_feature_ai_tagging_unlimited => 'タグ提案の回数無制限利用';
 
   @override
   String get purchase_feature_multi_tag_search => '複数タグを組み合わせた絞り込み検索';

@@ -2744,6 +2744,72 @@ abstract class L10n {
   /// **'このURLはすでに保存されています'**
   String get share_already_saved;
 
+  /// No description provided for @community_tags_consent_title.
+  ///
+  /// In ja, this message translates to:
+  /// **'「みんなのタグ」に協力しますか？'**
+  String get community_tags_consent_title;
+
+  /// No description provided for @community_tags_consent_body.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存した作品の URL・タイトル・タグ（出演者・ジャンル・シリーズ・レーベル・メーカー）を匿名で集計し、タグ提案に役立てます。あなたにも、他の人が同じ作品や似た作品に付けたタグが提案されるようになります。\n\n・メモ・評価・リスト名は送りません\n・3人以上が付けたタグだけが提案に使われます\n・設定からいつでもやめられます（やめると、送ったタグは集計から取り除きます）'**
+  String get community_tags_consent_body;
+
+  /// No description provided for @community_tags_consent_accept.
+  ///
+  /// In ja, this message translates to:
+  /// **'協力する'**
+  String get community_tags_consent_accept;
+
+  /// No description provided for @community_tags_consent_decline.
+  ///
+  /// In ja, this message translates to:
+  /// **'協力しない'**
+  String get community_tags_consent_decline;
+
+  /// No description provided for @settings_page_community_tags.
+  ///
+  /// In ja, this message translates to:
+  /// **'「みんなのタグ」に協力'**
+  String get settings_page_community_tags;
+
+  /// No description provided for @settings_page_community_tags_desc.
+  ///
+  /// In ja, this message translates to:
+  /// **'作品のタグを匿名で共有して、タグ提案の精度を上げます'**
+  String get settings_page_community_tags_desc;
+
+  /// No description provided for @detail_page_ai_from_community.
+  ///
+  /// In ja, this message translates to:
+  /// **'みんなのタグ'**
+  String get detail_page_ai_from_community;
+
+  /// No description provided for @duplicate_url_title.
+  ///
+  /// In ja, this message translates to:
+  /// **'すでに保存されています'**
+  String get duplicate_url_title;
+
+  /// No description provided for @duplicate_url_message.
+  ///
+  /// In ja, this message translates to:
+  /// **'このURLの作品はすでに保存されています。上書きしますか？'**
+  String get duplicate_url_message;
+
+  /// No description provided for @duplicate_url_overwrite.
+  ///
+  /// In ja, this message translates to:
+  /// **'上書きする'**
+  String get duplicate_url_overwrite;
+
+  /// No description provided for @duplicate_url_overwritten.
+  ///
+  /// In ja, this message translates to:
+  /// **'上書きしました'**
+  String get duplicate_url_overwritten;
+
   /// No description provided for @share_dialog_title.
   ///
   /// In ja, this message translates to:
@@ -2981,13 +3047,13 @@ abstract class L10n {
   /// No description provided for @pro_detail_feature_ai_tagging.
   ///
   /// In ja, this message translates to:
-  /// **'AI自動タグ付け'**
+  /// **'タグ提案'**
   String get pro_detail_feature_ai_tagging;
 
   /// No description provided for @pro_detail_feature_ai_tagging_desc.
   ///
   /// In ja, this message translates to:
-  /// **'URL・タイトルからGemini AIがジャンル・出演者・シリーズ等を提案（無制限）'**
+  /// **'URL・タイトルから AI がジャンル・出演者・シリーズ等を提案。みんなのタグも参考にします（回数無制限）'**
   String get pro_detail_feature_ai_tagging_desc;
 
   /// No description provided for @pro_detail_feature_ai_recommend.
@@ -3059,13 +3125,13 @@ abstract class L10n {
   /// No description provided for @detail_page_ai_suggest.
   ///
   /// In ja, this message translates to:
-  /// **'AIでタグ提案'**
+  /// **'タグ提案'**
   String get detail_page_ai_suggest;
 
   /// No description provided for @detail_page_ai_suggest_dialog_title.
   ///
   /// In ja, this message translates to:
-  /// **'AIタグの提案'**
+  /// **'タグ提案'**
   String get detail_page_ai_suggest_dialog_title;
 
   /// No description provided for @detail_page_ai_suggest_dialog_hint.
@@ -3095,13 +3161,13 @@ abstract class L10n {
   /// No description provided for @detail_page_ai_daily_limit_title.
   ///
   /// In ja, this message translates to:
-  /// **'本日の AI 利用上限に達しました'**
+  /// **'本日のタグ提案の上限に達しました'**
   String get detail_page_ai_daily_limit_title;
 
   /// No description provided for @detail_page_ai_daily_limit_body.
   ///
   /// In ja, this message translates to:
-  /// **'AI タグ提案は無料版 / Premium プランで 1 日 1 回までご利用いただけます。\nPro プランなら無制限に使えます。'**
+  /// **'タグ提案は無料版 / Premium プランで 1 日 1 回までご利用いただけます。\nPro プランなら無制限に使えます。'**
   String get detail_page_ai_daily_limit_body;
 
   /// No description provided for @detail_page_ai_upgrade_pro.
@@ -3113,13 +3179,13 @@ abstract class L10n {
   /// No description provided for @detail_page_ai_loading.
   ///
   /// In ja, this message translates to:
-  /// **'AIで分析中...'**
+  /// **'タグを提案中...'**
   String get detail_page_ai_loading;
 
   /// No description provided for @detail_page_ai_error.
   ///
   /// In ja, this message translates to:
-  /// **'AIタグ提案エラー'**
+  /// **'タグ提案エラー'**
   String get detail_page_ai_error;
 
   /// No description provided for @share_title.
@@ -3383,7 +3449,7 @@ abstract class L10n {
   /// No description provided for @purchase_feature_ai_tagging_unlimited.
   ///
   /// In ja, this message translates to:
-  /// **'AIタグ提案の回数無制限利用'**
+  /// **'タグ提案の回数無制限利用'**
   String get purchase_feature_ai_tagging_unlimited;
 
   /// No description provided for @purchase_feature_multi_tag_search.

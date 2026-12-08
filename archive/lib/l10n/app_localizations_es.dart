@@ -1465,6 +1465,44 @@ class L10nEs extends L10n {
   String get share_already_saved => 'Esta URL ya está guardada';
 
   @override
+  String get community_tags_consent_title =>
+      '¿Quieres colaborar con «Etiquetas de la comunidad»?';
+
+  @override
+  String get community_tags_consent_body =>
+      'Agregaremos de forma anónima la URL, el título y las etiquetas (reparto, género, serie, sello, productora) de los elementos que guardes para mejorar las sugerencias de etiquetas. También recibirás etiquetas que otras personas pusieron a elementos iguales o similares.\n\n- Nunca se envían notas, valoraciones ni nombres de listas\n- Solo se sugieren etiquetas usadas por 3 o más personas\n- Puedes dejarlo cuando quieras en Ajustes (tus etiquetas se retirarán del recuento)';
+
+  @override
+  String get community_tags_consent_accept => 'Colaborar';
+
+  @override
+  String get community_tags_consent_decline => 'Ahora no';
+
+  @override
+  String get settings_page_community_tags =>
+      'Colaborar con «Etiquetas de la comunidad»';
+
+  @override
+  String get settings_page_community_tags_desc =>
+      'Comparte tus etiquetas de forma anónima para mejorar la sugerencia de etiquetas';
+
+  @override
+  String get detail_page_ai_from_community => 'Etiquetas de la comunidad';
+
+  @override
+  String get duplicate_url_title => 'Ya guardado';
+
+  @override
+  String get duplicate_url_message =>
+      'Ya hay un elemento guardado con esta URL. ¿Quieres sobrescribirlo?';
+
+  @override
+  String get duplicate_url_overwrite => 'Sobrescribir';
+
+  @override
+  String get duplicate_url_overwritten => 'Sobrescrito';
+
+  @override
   String get share_dialog_title => 'Guardar en ArchiVe';
 
   @override
@@ -1592,11 +1630,11 @@ class L10nEs extends L10n {
       'Tu colección se sincroniza entre dispositivos a través de la nube — sobrevive cambios de móvil';
 
   @override
-  String get pro_detail_feature_ai_tagging => 'Etiquetado automático con IA';
+  String get pro_detail_feature_ai_tagging => 'Sugerencia de etiquetas';
 
   @override
   String get pro_detail_feature_ai_tagging_desc =>
-      'Gemini AI sugiere género, reparto, serie, etc. a partir de la URL y el título (ilimitado)';
+      'La IA sugiere género, reparto, serie, etc. a partir de la URL y el título, también con etiquetas de la comunidad (ilimitado)';
 
   @override
   String get pro_detail_feature_ai_recommend =>
@@ -1638,11 +1676,10 @@ class L10nEs extends L10n {
       'Incluye todas las funciones Premium';
 
   @override
-  String get detail_page_ai_suggest => 'Sugerir etiquetas con IA';
+  String get detail_page_ai_suggest => 'Sugerir etiquetas';
 
   @override
-  String get detail_page_ai_suggest_dialog_title =>
-      'Sugerencias de etiquetas IA';
+  String get detail_page_ai_suggest_dialog_title => 'Sugerencia de etiquetas';
 
   @override
   String get detail_page_ai_suggest_dialog_hint =>
@@ -1659,20 +1696,20 @@ class L10nEs extends L10n {
 
   @override
   String get detail_page_ai_daily_limit_title =>
-      'Límite diario de IA alcanzado';
+      'Límite diario de sugerencias alcanzado';
 
   @override
   String get detail_page_ai_daily_limit_body =>
-      'La sugerencia de etiquetas con IA está disponible una vez al día en los planes Gratis / Premium.\nCambia a Pro para uso ilimitado.';
+      'La sugerencia de etiquetas está disponible una vez al día en los planes Gratis / Premium.\nCambia a Pro para uso ilimitado.';
 
   @override
   String get detail_page_ai_upgrade_pro => 'Ver plan Pro';
 
   @override
-  String get detail_page_ai_loading => 'Analizando con IA...';
+  String get detail_page_ai_loading => 'Sugiriendo etiquetas...';
 
   @override
-  String get detail_page_ai_error => 'Error de sugerencia IA';
+  String get detail_page_ai_error => 'Error en la sugerencia de etiquetas';
 
   @override
   String get share_title => 'Compartir lista';
@@ -1821,7 +1858,7 @@ class L10nEs extends L10n {
 
   @override
   String get purchase_feature_ai_tagging_unlimited =>
-      'usar sugerencias de etiquetas con IA sin límite';
+      'usar la sugerencia de etiquetas sin límite';
 
   @override
   String get purchase_feature_multi_tag_search =>

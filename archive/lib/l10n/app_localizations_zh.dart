@@ -1393,6 +1393,40 @@ class L10nZh extends L10n {
   String get share_already_saved => '该URL已保存';
 
   @override
+  String get community_tags_consent_title => '要参与「大家的标签」吗？';
+
+  @override
+  String get community_tags_consent_body =>
+      '我们会匿名汇总您保存作品的 URL、标题和标签（演员、类型、系列、厂牌、制作方），用于改进 标签建议。您也会收到其他人为相同或相似作品添加的标签。\n\n・不会发送备注、评分和列表名称\n・只有 3 人以上添加的标签才会用于建议\n・可随时在设置中停止（停止后，已发送的标签会从汇总中移除）';
+
+  @override
+  String get community_tags_consent_accept => '参与';
+
+  @override
+  String get community_tags_consent_decline => '暂不参与';
+
+  @override
+  String get settings_page_community_tags => '参与「大家的标签」';
+
+  @override
+  String get settings_page_community_tags_desc => '匿名分享作品标签，提高标签建议的准确度';
+
+  @override
+  String get detail_page_ai_from_community => '大家的标签';
+
+  @override
+  String get duplicate_url_title => '已保存';
+
+  @override
+  String get duplicate_url_message => '此 URL 的作品已保存。要覆盖吗？';
+
+  @override
+  String get duplicate_url_overwrite => '覆盖';
+
+  @override
+  String get duplicate_url_overwritten => '已覆盖';
+
+  @override
   String get share_dialog_title => '保存到 ArchiVe';
 
   @override
@@ -1516,11 +1550,11 @@ class L10nZh extends L10n {
       '通过云端在多设备间自动同步收藏，即使更换设备也无缝保持';
 
   @override
-  String get pro_detail_feature_ai_tagging => 'AI 自动标签';
+  String get pro_detail_feature_ai_tagging => '标签建议';
 
   @override
   String get pro_detail_feature_ai_tagging_desc =>
-      'Gemini AI 根据 URL 和标题推荐类别、演员、系列等（无限次）';
+      'AI 根据 URL 和标题推荐类别、演员、系列等，并参考大家的标签（无限次）';
 
   @override
   String get pro_detail_feature_ai_recommend => 'AI 推荐关键词';
@@ -1558,10 +1592,10 @@ class L10nZh extends L10n {
   String get plans_page_includes_premium => '包含所有 Premium 功能';
 
   @override
-  String get detail_page_ai_suggest => '使用 AI 推荐标签';
+  String get detail_page_ai_suggest => '标签建议';
 
   @override
-  String get detail_page_ai_suggest_dialog_title => 'AI 标签建议';
+  String get detail_page_ai_suggest_dialog_title => '标签建议';
 
   @override
   String get detail_page_ai_suggest_dialog_hint => '以下是推荐的标签！请选择要应用的标签。';
@@ -1576,20 +1610,20 @@ class L10nZh extends L10n {
   String get detail_page_ai_from_library => '来自已有标签';
 
   @override
-  String get detail_page_ai_daily_limit_title => '已达到今日 AI 使用上限';
+  String get detail_page_ai_daily_limit_title => '已达到今日标签建议的使用上限';
 
   @override
   String get detail_page_ai_daily_limit_body =>
-      'AI 标签建议在免费版 / Premium 方案中每天可使用 1 次。\n升级至 Pro 方案即可无限使用。';
+      '标签建议在免费版 / Premium 方案中每天可使用 1 次。\n升级至 Pro 方案即可无限使用。';
 
   @override
   String get detail_page_ai_upgrade_pro => '查看 Pro 方案';
 
   @override
-  String get detail_page_ai_loading => 'AI 分析中...';
+  String get detail_page_ai_loading => '正在生成标签建议...';
 
   @override
-  String get detail_page_ai_error => 'AI 推荐错误';
+  String get detail_page_ai_error => '标签建议出错';
 
   @override
   String get share_title => '分享列表';
@@ -1729,7 +1763,7 @@ class L10nZh extends L10n {
   String get purchase_feature_ai_recommend => '生成 AI 推荐关键词';
 
   @override
-  String get purchase_feature_ai_tagging_unlimited => '无限次使用 AI 标签建议';
+  String get purchase_feature_ai_tagging_unlimited => '无限次使用标签建议';
 
   @override
   String get purchase_feature_multi_tag_search => '组合多个标签进行筛选';
@@ -3258,6 +3292,40 @@ class L10nZhHans extends L10nZh {
   String get share_already_saved => '该URL已保存';
 
   @override
+  String get community_tags_consent_title => '要参与「大家的标签」吗？';
+
+  @override
+  String get community_tags_consent_body =>
+      '我们会匿名汇总您保存作品的 URL、标题和标签（演员、类型、系列、厂牌、制作方），用于改进 标签建议。您也会收到其他人为相同或相似作品添加的标签。\n\n・不会发送备注、评分和列表名称\n・只有 3 人以上添加的标签才会用于建议\n・可随时在设置中停止（停止后，已发送的标签会从汇总中移除）';
+
+  @override
+  String get community_tags_consent_accept => '参与';
+
+  @override
+  String get community_tags_consent_decline => '暂不参与';
+
+  @override
+  String get settings_page_community_tags => '参与「大家的标签」';
+
+  @override
+  String get settings_page_community_tags_desc => '匿名分享作品标签，提高标签建议的准确度';
+
+  @override
+  String get detail_page_ai_from_community => '大家的标签';
+
+  @override
+  String get duplicate_url_title => '已保存';
+
+  @override
+  String get duplicate_url_message => '此 URL 的作品已保存。要覆盖吗？';
+
+  @override
+  String get duplicate_url_overwrite => '覆盖';
+
+  @override
+  String get duplicate_url_overwritten => '已覆盖';
+
+  @override
   String get share_dialog_title => '保存到 ArchiVe';
 
   @override
@@ -3381,11 +3449,11 @@ class L10nZhHans extends L10nZh {
       '通过云端在多设备间自动同步收藏，即使更换设备也无缝保持';
 
   @override
-  String get pro_detail_feature_ai_tagging => 'AI 自动标签';
+  String get pro_detail_feature_ai_tagging => '标签建议';
 
   @override
   String get pro_detail_feature_ai_tagging_desc =>
-      'Gemini AI 根据 URL 和标题推荐类别、演员、系列等（无限次）';
+      'AI 根据 URL 和标题推荐类别、演员、系列等，并参考大家的标签（无限次）';
 
   @override
   String get pro_detail_feature_ai_recommend => 'AI 推荐关键词';
@@ -3423,10 +3491,10 @@ class L10nZhHans extends L10nZh {
   String get plans_page_includes_premium => '包含所有 Premium 功能';
 
   @override
-  String get detail_page_ai_suggest => '使用 AI 推荐标签';
+  String get detail_page_ai_suggest => '标签建议';
 
   @override
-  String get detail_page_ai_suggest_dialog_title => 'AI 标签建议';
+  String get detail_page_ai_suggest_dialog_title => '标签建议';
 
   @override
   String get detail_page_ai_suggest_dialog_hint => '以下是推荐的标签！请选择要应用的标签。';
@@ -3441,20 +3509,20 @@ class L10nZhHans extends L10nZh {
   String get detail_page_ai_from_library => '来自已有标签';
 
   @override
-  String get detail_page_ai_daily_limit_title => '已达到今日 AI 使用上限';
+  String get detail_page_ai_daily_limit_title => '已达到今日标签建议的使用上限';
 
   @override
   String get detail_page_ai_daily_limit_body =>
-      'AI 标签建议在免费版 / Premium 方案中每天可使用 1 次。\n升级至 Pro 方案即可无限使用。';
+      '标签建议在免费版 / Premium 方案中每天可使用 1 次。\n升级至 Pro 方案即可无限使用。';
 
   @override
   String get detail_page_ai_upgrade_pro => '查看 Pro 方案';
 
   @override
-  String get detail_page_ai_loading => 'AI 分析中...';
+  String get detail_page_ai_loading => '正在生成标签建议...';
 
   @override
-  String get detail_page_ai_error => 'AI 推荐错误';
+  String get detail_page_ai_error => '标签建议出错';
 
   @override
   String get share_title => '分享列表';
@@ -3594,7 +3662,7 @@ class L10nZhHans extends L10nZh {
   String get purchase_feature_ai_recommend => '生成 AI 推荐关键词';
 
   @override
-  String get purchase_feature_ai_tagging_unlimited => '无限次使用 AI 标签建议';
+  String get purchase_feature_ai_tagging_unlimited => '无限次使用标签建议';
 
   @override
   String get purchase_feature_multi_tag_search => '组合多个标签进行筛选';
